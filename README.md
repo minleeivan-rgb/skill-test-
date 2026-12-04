@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check
 | 資料夾 | 是什麼 |
 |---|---|
 | `S-script-check/doc-precheck/` | 預檢 Skill（骨架 1.4.6：清點程式 S-0.2＋文字辨識 OCR-0.2＋做不完時接著做）和兩個報告樣板 |
-| `S-script-check/rules/` | 規則檔（index.json、PAY-AML 75 條）。Skill 會自己來讀，不用另外給 AI |
+| `S-script-check/rules/` | 規則檔（index.json、PAY-AML 76 條）。Skill 會自己來讀，不用另外給 AI |
 | `CHANGELOG.md` | 每一版改了什麼、為什麼、測試紀錄（給人看，做預檢的 AI 不用讀） |
 | `TRAINING.md` | 怎麼訓練 Skill：流程、測試規矩、學到的原則（給人看，做預檢的 AI 不用讀） |
 
