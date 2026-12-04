@@ -2,7 +2,7 @@
 
 這個 repo 只放**測試用**的檔案，給 ChatGPT、Claude 免費網頁版用網址讀取。不放任何業者的真實文件。
 
-## 給 AI 的網址（ChatGPT 貼這一個，或直接貼 repo 首頁都可以）
+## 給 AI 的網址（ChatGPT 貼這一個，或直接貼這個 Skill 的首頁 https://github.com/minleeivan-rgb/skill-test- 都可以）
 
 ```
 https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/doc-precheck/SKILL.md?v=1.4.6
