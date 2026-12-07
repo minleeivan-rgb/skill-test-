@@ -5,7 +5,7 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 
 # 送件前文件預檢 Pre-check（共用骨架）
 
-骨架版本：**1.4.12**（測試版 S：清點程式、掃描頁先轉文字、文字辨識分段自己接著跑、業者只確認一次、邊檢查邊存結果）
+骨架版本：**1.4.13**（測試版 S：清點程式、掃描頁先轉文字、文字辨識分段自己接著跑、業者只確認一次、邊檢查邊存結果）
 
 這個 Skill 只寫「怎麼檢查」，每個標的都一樣。
 「檢查什麼」寫在官方網址上的規則檔（rules.json），每次都重新讀取。
@@ -61,7 +61,7 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 2. 業者還沒上傳檔案時，請業者上傳自評表和所有要送的檔案（已經上傳就直接往下做，不用再問）。不要改檔名、不要轉檔：要檢查的就是實際要送的檔案。
 3. **執行清點程式（必做）**：用你的程式執行功能（Python），把本檔最後「附錄：清點程式」那段程式**一字不改**地執行。不可以修改、刪減或自己重寫。
    - **程式就在本檔裡**：把你讀到的程式碼區塊整段複製到 Python 執行即可。**不需要、也不要從網路下載程式**；Python 連不上網路是正常的，不是停下來的理由。附錄的文字辨識程式也一樣。
-   - 執行後，把輸出從「=== 預檢清點結果」到「=== 結束 ===」**完整貼給業者看**（放在程式碼區塊裡，不可以改寫）。
+   - 執行後，把輸出從「=== 預檢清點結果」到「=== 結束 ===」**完整貼給業者看**（放在程式碼區塊裡，不可以改寫）。PRO.md 貼的也是這一次的輸出原文，不要為了貼報告再執行一次。
    - 記下「總指紋」、檔案數、PDF 頁數，之後寫進兩份報告。每個 PDF 的頁數以程式算出來的為準，第 6 點以後「看過第 1～N 頁」的 N 要等於程式算的頁數。
    - 程式跑太久、逾時或中斷：**原封不動再執行一次**。還是不行，才照下一點處理。**不可以自己寫替代程式**，也不可以只執行其中一段或改掉某些步驟。
    - 如果你無法執行程式：告訴業者「我無法執行清點程式」，報告的 `inventory` 寫 `{"ran": false}`，然後照原本的方式繼續檢查。**不可以自己編造清點結果或指紋。**
@@ -90,7 +90,7 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
      - **這幾種一定要看那一頁的圖，不能只看文字**：簽名、簽章、核章、用印、勾選或填寫痕跡、截圖、組織圖、證書。先用文字找到是哪一頁（例：有「簽名」「核定」字樣的頁，或附件最後一頁），再把那一頁當圖片看。程式表格的「可能有簽章的頁」可以參考。
      - 文字辨識會有錯字。看不懂、數字或日期不確定時，看那一頁的圖確認。
      - **手寫的日期、數字、金額、人名，一律看那一頁的圖確認**，不可以只用辨識出來的文字（手寫字很容易辨識錯，例：手寫的「16」被辨識成「10」）。依據寫你在圖上看到的。
-     - 記下你當圖片看了幾頁，寫進報告的 `inventory.image_pages`。
+     - 記下你當圖片看了幾頁，寫進報告的 `inventory.image_pages`：算**不重複的頁數**（同一頁看了好幾次、放大看局部，都只算 1 頁）。
    - **沒有文字檔時**（PDF 本來就有文字層，或文字辨識不能用）：
      - 有文字的 PDF：讀文字，也要看頁面（簽章、用印、表格常在圖片裡）。
      - 選不到文字的 PDF（掃描檔）、圖片：**把每一頁當圖片看**。選不到文字不等於讀不了。
@@ -136,9 +136,15 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 |---|---|
 | 必要 | 沒附 → 必須修正 |
 | 必要但擇一 | 附了其中一種就算齊備，同組沒附的那幾項判不適用。同一個 `group` 一個都沒附 → 組裡編號最小的項目判必須修正（照下面的缺件算法），`fix` 寫「〔附件 A〕或〔附件 B〕擇一附上」；同組其他項目判不適用，依據寫「同組擇一，見附件 A」 |
-| 非必要 | 沒附時，看自評表對應項目（`self_check`）有沒有寫明 `not_applicable_when` 的情形：有寫 → 不適用，報告引用自評表原文；沒寫 → 建議修正 |
+| 非必要 | 沒附時，看自評表對應項目（`self_check`）有沒有寫明 `not_applicable_when` 的情形：有寫 → 不適用，報告引用自評表原文；沒寫 → 建議修正（照下面的「非必要沒附」寫法） |
 
 **缺件怎麼算（固定算法）**：判必須修正的缺件項目，底下第一條檢查判「必須修正」，依據寫「缺件：沒有附〔項目名稱〕」，`fix`（怎麼改）寫「補附〔項目名稱〕」，後面再接規則原本的 `fix`；其餘每一條也判「必須修正」，依據寫「缺件，補件時這一條也要做到」，`fix` 照規則原本的寫。這樣每一條都有結果，業者也知道補的文件要寫到哪些內容。
+
+   - 必要項目缺件時，底下每一條都判必須修正，**不管那一條的 `level` 是 error、warning 還是 manual**。
+
+**非必要沒附（自評表也沒寫明沒有這類情形）**：底下每一條都判「建議修正」。第一條依據寫「沒有附〔項目名稱〕，自評表〔題號〕沒有寫明〔not_applicable_when 的情形〕」，`fix` 寫「補附〔項目名稱〕，或在自評表寫明〔not_applicable_when 的情形〕」，後面再接規則原本的 `fix`；其餘每一條依據寫「沒有附〔項目名稱〕，補件時這一條也要做到」，`fix` 照規則原本的寫。
+
+**一份檔案可以算兩個附件**：檔案內容同時符合兩個附件（例：高風險客戶的監控紀錄，可以是附件 10 的實際紀錄，也可以是附件 11 的審查紀錄），兩個附件都可以用它，不要因為對照表只放在其中一個，就把另一個判缺件。依據寫出用的是哪個檔案。
 
 **例外**：某一條規則的 `how` 自己寫了「沒附時怎麼判」（例：「沒附時，到附件 2 找」「沒附名單、自評表寫明沒有，判不適用」），那一條照 `how` 判，不套缺件算法。
 
@@ -155,6 +161,7 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 
 1. 照 `how` 讀文件，找出實際寫的內容。
 2. 結果只有五種：通過、必須修正（`level` 是 `error` 且不通過）、建議修正（`level` 是 `warning` 且不通過）、需要人工確認、不適用。
+   - 規則的 `how` 自己寫了「判斷：什麼情況 → 什麼結果」時，**照 `how` 判**，`how` 優先於 `level`（例：`level` 是 error，但 `how` 寫某種情況判建議修正，就判建議修正）。
 3. **通過也要寫依據**：檔名＋頁碼＋看到的內容。
    - `seen`（實際看到的內容）只能寫你在文件上真的看到的字或畫面，**不可以抄規則的 `how`**。
    - 沒看到就寫「沒有在〔檔名〕找到〔要找的東西〕（看過第 1～N 頁）」；讀不了就寫原因。
@@ -181,7 +188,7 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 ```json
 {
  "tpl": "precheck-report-1.3",
- "skill_version": "本骨架版本，例：1.4.12",
+ "skill_version": "本骨架版本，例：1.4.13",
  "company": "自評表上的公司全名",
  "target": "標的碼，例：PAY-AML",
  "target_name": "標的名稱，例：第三方支付・洗錢防制現地查核",
@@ -238,12 +245,12 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 ## 附錄：清點程式 Inventory Script
 
 ```python
-# 預檢清點程式 S-0.2（請一字不改地執行）
+# 預檢清點程式 S-0.3（請一字不改地執行）
 import os, re, hashlib, zipfile, tempfile, time
-VER = "S-0.2"
+VER = "S-0.3"
 T0 = time.time()
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
-KEEP = {".pdf", ".png", ".jpg", ".jpeg", ".docx", ".doc", ".xlsx", ".xls"}
+KEEP = {".pdf", ".png", ".jpg", ".jpeg", ".docx", ".doc", ".xlsx", ".xls", ".odt", ".ods", ".csv", ".txt"}
 
 def pdf_pages(path):
     try:
@@ -252,8 +259,15 @@ def pdf_pages(path):
         except ImportError:
             from PyPDF2 import PdfReader
         r = PdfReader(path)
+        note = ""
         if r.is_encrypted:
-            return None, None, "加密"
+            try:
+                ok = r.decrypt("")
+            except Exception:
+                ok = 0
+            if not ok:
+                return None, None, "加密，要密碼"
+            note = "權限保護，不用密碼"
         def has_font(res, depth=0):
             try:
                 res = res.get_object() if hasattr(res, "get_object") else res
@@ -282,7 +296,7 @@ def pdf_pages(path):
                 t = ""
             if len(t.strip()) < 10:
                 blank += 1
-        return len(r.pages), blank, ""
+        return len(r.pages), blank, note
     except Exception:
         data = open(path, "rb").read()
         return len(re.findall(rb"/Type\s*/Page[^s]", data)), None, "粗估"
@@ -355,9 +369,9 @@ print("=== 結束 ===")
 ## 附錄：文字辨識程式 OCR Script
 
 ```python
-# 預檢文字辨識程式 OCR-0.4（請一字不改地執行；每次最多跑約 90 秒；還沒完成就在同一次回覆裡馬上再執行一次，直到印出「=== 文字辨識完成 ===」）
+# 預檢文字辨識程式 OCR-0.5（請一字不改地執行；每次最多跑約 90 秒；還沒完成就在同一次回覆裡馬上再執行一次，直到印出「=== 文字辨識完成 ===」）
 import os, re, json, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "OCR-0.4"
+VER = "OCR-0.5"
 BUDGET = 90
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
 T0 = time.time()
@@ -464,6 +478,8 @@ else:
                 state.setdefault(name, {"pages": 1, "chars": {}, "src": {}})
                 continue
             readers[name] = PdfReader(path)
+            if readers[name].is_encrypted:
+                readers[name].decrypt("")
             state.setdefault(name, {"pages": len(readers[name].pages), "chars": {}, "src": {}})
         except Exception:
             state[name] = {"pages": 0, "chars": {}, "src": {}, "error": "打不開"}
@@ -472,22 +488,34 @@ else:
     pdir = os.path.join(OUT, "_pages")
     os.makedirs(pdir, exist_ok=True)
     n_now, stop = 0, False
+    def layer(rd, i):
+        try:
+            return (rd.pages[i].extract_text() or "").strip() if rd else ""
+        except Exception:
+            return ""
     for name, path in items:
         st = state[name]
         if st.get("error") or stop:
             continue
+        if len(st["src"]) >= st["pages"]:
+            continue
+        rep_lines = set()
+        if readers[name] and st["pages"] >= 3:
+            cnt = {}
+            for j in range(st["pages"]):
+                for ln in set(x.strip() for x in layer(readers[name], j).splitlines() if len(x.strip()) >= 4):
+                    cnt[ln] = cnt.get(ln, 0) + 1
+            rep_lines = {ln for ln, c in cnt.items() if c >= max(3, st["pages"] / 2)}
         for i in range(st["pages"]):
             if str(i + 1) in st["src"]:
                 continue
             if time.time() - T0 > BUDGET:
                 stop = True
                 break
-            try:
-                t = (readers[name].pages[i].extract_text() or "").strip() if readers[name] else ""
-            except Exception:
-                t = ""
+            t = layer(readers[name], i)
+            body = "\n".join(x for x in t.splitlines() if x.strip() not in rep_lines)
             src = "文字層"
-            if len(re.sub(r"\s", "", t)) < 30:
+            if len(re.sub(r"\s", "", body)) < 30:
                 src = "OCR"
                 try:
                     img = page_image(path, readers[name], i, how, tmpdir) if readers[name] else path
@@ -528,7 +556,7 @@ elif tb:
         look = set(low) | {1, st["pages"]}
         for blk in open(os.path.join(OUT, name + ".txt"), encoding="utf-8").read().split("\n=== ")[1:]:
             m = re.search(r" 第 (\d+) 頁", blk[:300])
-            if m and KW.search(blk):
+            if m and KW.search(blk.split("\n", 1)[1] if "\n" in blk else ""):
                 look.add(int(m.group(1)))
         nlook += len(look)
         n_ocr = sum(1 for v in st["src"].values() if v != "文字層")
