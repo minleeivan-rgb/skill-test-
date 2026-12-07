@@ -24,8 +24,22 @@ def load(p):
     R = {}
     if p.endswith('.html'):
         h = open(p, encoding='utf-8').read()
-        for i, v in re.findall(r'"id"\s*:\s*"(PAY-AML-[\w-]+)"\s*,\s*"title"\s*:\s*"[^"]*"\s*,\s*"result"\s*:\s*"([^"]+)"', h):
-            R[i] = v
+        import json
+        m = re.search(r'<script type="application/json" id="report-data">(.*?)</script>', h, re.S)
+        try:
+            def walk(o):
+                if isinstance(o, dict):
+                    if str(o.get('id', '')).startswith('PAY-AML-') and o.get('result') in OK:
+                        R[o['id']] = o['result']
+                    for v in o.values(): walk(v)
+                elif isinstance(o, list):
+                    for v in o: walk(v)
+            walk(json.loads(m.group(1)))
+        except Exception:
+            # 讀不到 JSON 時退回逐筆找（欄位順序不拘）
+            for blk in re.findall(r'\{[^{}]*"id"\s*:\s*"PAY-AML-[^{}]*\}', h):
+                i = re.search(r'"id"\s*:\s*"(PAY-AML-[\w-]+)"', blk); v = re.search(r'"result"\s*:\s*"([^"]+)"', blk)
+                if i and v: R[i.group(1)] = v.group(1)
         fp = re.search(r'"total_fp"\s*:\s*"([0-9a-f]{16})"', h)
         return R, (fp.group(1) if fp else '?')
     for l in open(p, encoding='utf-8'):
