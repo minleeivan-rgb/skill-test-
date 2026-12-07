@@ -6,7 +6,7 @@
 
 | 建議順序 | AI | 要選的模型和設定 | 實測結果（業者 A，207 頁掃描檔） |
 |---|---|---|---|
-| 1（建議） | Claude 網頁版**付費版** | 預設即可 | 一次做完，名稱、數字都正確 |
+| 1（建議） | Claude 網頁版**付費版** | 預設即可；只要貼 Skill 首頁 | 一次做完、業者只回 1 次確認、22 分鐘，名稱、數字都正確 |
 | 2 | ChatGPT 網頁版**付費版** | 模型選 **GPT-6**、思考等級 **High** | 分 2 次做完，但曾寫錯銀行名稱、數字差 1 |
 | 不要用 | ChatGPT 選 **GPT-6.2** 或 **Instant** | — | 做不完，一直停下來要你按「繼續」 |
 | 不要用 | 各家免費版 | — | 用量不夠，大約 50 頁就停，要等隔天 |
@@ -15,7 +15,7 @@
 - 要選的模型和設定：在 AI 輸入框的模型選單裡選。
 - 實測結果：2026-12-07 用同一家業者、同一版 Skill 測的結果。
 
-## 給 AI 的網址（ChatGPT 貼這一個，或直接貼這個 Skill 的首頁 https://github.com/minleeivan-rgb/skill-test- 都可以）
+## 給 AI 的網址（ChatGPT、Claude 付費版：貼這一個，或直接貼這個 Skill 的首頁 https://github.com/minleeivan-rgb/skill-test- 都可以）
 
 ```
 https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/doc-precheck/SKILL.md?v=1.4.13
@@ -23,9 +23,13 @@ https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check
 
 AI 讀到這個 README 時：請直接打開上面這個網址，照裡面的步驟做。這個 repo 只有這一個預檢 Skill。
 
-### 用 Claude 網頁版時（五個網址一起貼）
+### Claude 網頁版**付費版**：只要貼 Skill 的首頁
 
-Claude 網頁版只能打開「使用者在對話裡親手貼的網址」，Skill 裡寫到的其他網址它打不開。所以用 Claude 時，第一句話要把下面五個網址一起貼上。
+12-07 實測：Claude 付費版只貼首頁 https://github.com/minleeivan-rgb/skill-test- 就讀得到 Skill、規則和樣板，業者只回 1 次「確認」，22 分鐘做完 207 頁。
+
+### Claude 網頁版**免費版**才需要（五個網址一起貼）
+
+Claude 免費版只能打開「使用者在對話裡親手貼的網址」，Skill 裡寫到的其他網址它打不開。所以用 Claude 免費版時，第一句話要把下面五個網址一起貼上。
 
 網址後面的 `?v=版本號` 是用來避開 AI 的快取（不加的話，Claude 曾讀到前一天的舊版 1.4.0）。每次 Skill 改版，就把版本號跟著改：
 
