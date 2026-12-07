@@ -5,7 +5,7 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 
 # 送件前文件預檢 Pre-check（共用骨架）
 
-骨架版本：**1.4.6**（測試版 S：清點程式、掃描頁先轉文字、一次做不完時接著做）
+骨架版本：**1.4.7**（測試版 S：清點程式、掃描頁先轉文字、文字辨識分段自己接著跑）
 
 這個 Skill 只寫「怎麼檢查」，每個標的都一樣。
 「檢查什麼」寫在官方網址上的規則檔（rules.json），每次都重新讀取。
@@ -65,9 +65,12 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 |---|---|---|
 
    對不到的檔案列在最後，請業者說明是哪一項。業者確認後才往下做。
-5. **掃描頁先轉成文字（文字辨識 OCR）**：清點結果的「無文字頁」有 1 頁以上，就執行本檔最後「附錄：文字辨識程式」，**一字不改**。
-   - 程式會一次把全部頁轉完，頁數多要幾分鐘，每 20 頁印一次進度。中途逾時或被中斷：**原封不動再執行一次**，會從停下的地方接著做，直到印出「=== 文字辨識完成 ===」。
-   - 把最後一次的輸出（從「=== 預檢文字辨識」到「=== 結束 ===」）完整貼給業者看。
+5. **掃描頁先轉成文字（文字辨識 OCR）**：清點結果的「無文字頁」有 1 頁以上，就執行本檔最後「附錄：文字辨識程式」，**一字不改**。執行前先照第 9 點跟業者說一聲，說完直接開始，不用等業者回覆。
+   - 程式每次最多跑約 15 秒就自己停下，印出「已轉成文字 X／總頁數」和「還沒完成」。**這是正常的，不是錯誤。**
+   - **在同一次回覆裡馬上再執行一次（一字不改），一直重複，直到印出「=== 文字辨識完成 ===」**。207 頁大約要重複 20～40 次，這是正常的。
+   - 重複執行的過程中：**不要回覆業者、不要寫進度、不要問業者要不要繼續**。程式中途逾時或被中斷，也一樣直接再執行一次（它會從停下的地方接著做）。
+   - 只有平台不讓你再執行程式時（例：程式工具的用量用完、這次回覆被強制結束），才照「一次做不完時」停下。
+   - 印出「=== 文字辨識完成 ===」後，把那一次的輸出（從「=== 預檢文字辨識」到「=== 結束 ===」）完整貼給業者看。
    - 印出「文字辨識不能用」：照第 6 點「沒有文字檔時」的方式做，報告的 `inventory.ocr` 寫 `false`。**不可以自己寫別的辨識程式。**
 6. **每個檔案都要真的看過**：
    - **有文字檔時**（文字辨識完成）：
@@ -85,13 +88,15 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 8. **讀不了的檔案超過收到檔案的一半**：照「停止時怎麼說」停止，不產出報告。
    - 〔原因〕：收到 N 個檔案，有 M 個讀不了（列出檔名和原因）
    - 〔下一步〕：改用能看圖片、能讀 PDF 的 AI（例：Claude、ChatGPT、Gemini 的網頁版），或提供從原始檔直接匯出、選得到文字的 PDF
-9. 開始看檔案前，先告訴業者：「文件共 〔清點程式算的 PDF 頁數〕 頁，掃描頁會先轉成文字，比較花時間。如果我一次做不完，會停下來告訴你進度，請你打『繼續』，我會接著做。」
+9. 開始看檔案前，先告訴業者（說完直接開始，不用等業者回覆）：「文件共 〔清點程式算的 PDF 頁數〕 頁，掃描頁會先轉成文字，要花一些時間，過程中不用回覆我。萬一我中途停下來，請打『繼續』。」
    - **文字辨識不能用，而且無文字頁超過 50 頁**時，改說這段（說完直接開始，不用等業者回覆）：
      「文件共 〔總頁數〕 頁，其中 〔無文字頁數〕 頁是掃描檔。我這邊沒辦法把中文掃描頁轉成文字，只能一頁一頁看圖，要分好幾次才做得完。免費版的用量用完時，要等用量重置（可能要幾個小時或到隔天），再回到這個對話打『繼續』，我會接著做。想快一點，可以改用有中文文字辨識的 AI（例：ChatGPT 網頁版）重新開始。」
 
 ## 一次做不完時 Continue
 
-文件多、頁數多時，你一次回覆可能做不完。這是正常的，照下面做：
+**能接著做就接著做，不要停**：程式跑完一段、文字辨識還沒完成、你覺得回覆已經很長，都**不是**停下來的理由。業者按一次「繼續」就是多等一次，要盡量讓業者一次都不用按。
+
+只有平台真的不讓你再做時（例：程式工具的用量用完、回覆被強制結束、你已經沒辦法再呼叫工具），才照下面做：
 
 1. **停下前，用固定格式寫進度**，`〔 〕` 換成實際內容：
 
@@ -157,7 +162,7 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 ```json
 {
  "tpl": "precheck-report-1.3",
- "skill_version": "本骨架版本，例：1.4.6",
+ "skill_version": "本骨架版本，例：1.4.7",
  "company": "自評表上的公司全名",
  "target": "標的碼，例：PAY-AML",
  "target_name": "標的名稱，例：第三方支付・洗錢防制現地查核",
@@ -331,9 +336,10 @@ print("=== 結束 ===")
 ## 附錄：文字辨識程式 OCR Script
 
 ```python
-# 預檢文字辨識程式 OCR-0.2（請一字不改地執行；會一次做完全部頁；中途被中斷就原封不動再執行一次，會接著做）
+# 預檢文字辨識程式 OCR-0.3（請一字不改地執行；每次最多跑約 15 秒；還沒完成就在同一次回覆裡馬上再執行一次，直到印出「=== 文字辨識完成 ===」）
 import os, re, json, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "OCR-0.2"
+VER = "OCR-0.3"
+BUDGET = 15
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
 T0 = time.time()
 OUT = "/mnt/data/_ocr" if os.path.isdir("/mnt/data") and os.access("/mnt/data", os.W_OK) else "/tmp/_ocr"
@@ -429,7 +435,7 @@ else:
     from pypdf import PdfReader
     how = renderer()
     items = collect()
-    state_f = os.path.join(OUT, "state.json")
+    state_f = os.path.join(OUT, "state_v3.json")
     state = json.load(open(state_f, encoding="utf-8")) if os.path.exists(state_f) else {}
     readers = {}
     for name, path in items:
@@ -444,13 +450,19 @@ else:
             state[name] = {"pages": 0, "chars": {}, "src": {}, "error": "打不開"}
     total = sum(s["pages"] for s in state.values() if not s.get("error"))
     tmpdir = tempfile.mkdtemp()
+    pdir = os.path.join(OUT, "_pages")
+    os.makedirs(pdir, exist_ok=True)
+    n_now, stop = 0, False
     for name, path in items:
         st = state[name]
-        if st.get("error"):
+        if st.get("error") or stop:
             continue
         for i in range(st["pages"]):
             if str(i + 1) in st["src"]:
                 continue
+            if time.time() - T0 > BUDGET:
+                stop = True
+                break
             try:
                 t = (readers[name].pages[i].extract_text() or "").strip() if readers[name] else ""
             except Exception:
@@ -464,14 +476,26 @@ else:
                                        timeout=120).stdout.strip() if img else ""
                 except Exception:
                     t, src = "", "OCR 失敗"
-            with open(os.path.join(OUT, name + ".txt"), "a", encoding="utf-8") as fo:
+            key = hashlib.md5(name.encode()).hexdigest()[:12] + "_" + str(i + 1).zfill(4)
+            with open(os.path.join(pdir, key + ".txt"), "w", encoding="utf-8") as fo:
                 fo.write("\n=== " + name + " 第 " + str(i + 1) + " 頁（" + src + "）===\n" + t + "\n")
             st["src"][str(i + 1)] = src
             st["chars"][str(i + 1)] = len(re.sub(r"\s", "", t))
             json.dump(state, open(state_f, "w", encoding="utf-8"), ensure_ascii=False)
-            if (i + 1) % 20 == 0:
-                print("…已轉成文字 " + str(sum(len(s["src"]) for s in state.values())) + "／" + str(total) + " 頁", flush=True)
+            n_now += 1
     done = sum(len(s["src"]) for s in state.values())
+if tb and done < total:
+    print("這次轉了 " + str(n_now) + " 頁，已轉成文字 " + str(done) + "／" + str(total) + " 頁。")
+    print("還沒完成（不是錯誤）：請在同一次回覆裡馬上再執行一次這個程式（一字不改），不要回覆業者，一直重複到全部頁數轉完。")
+elif tb:
+    for name, _ in items:
+        st = state[name]
+        if st.get("error"):
+            continue
+        with open(os.path.join(OUT, name + ".txt"), "w", encoding="utf-8") as fo:
+            for i in range(st["pages"]):
+                key = hashlib.md5(name.encode()).hexdigest()[:12] + "_" + str(i + 1).zfill(4)
+                fo.write(open(os.path.join(pdir, key + ".txt"), encoding="utf-8").read())
     print("| 檔名 | 頁數 | 文字層頁數 | OCR 頁數 | 字很少的頁 | 可能有簽章的頁 |")
     print("|---|---|---|---|---|---|")
     fmt = lambda s: "、".join(str(x) for x in sorted(s)) if s else "—"
