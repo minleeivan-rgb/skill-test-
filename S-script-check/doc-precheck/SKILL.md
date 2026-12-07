@@ -369,9 +369,9 @@ print("=== 結束 ===")
 ## 附錄：文字辨識程式 OCR Script
 
 ```python
-# 預檢文字辨識程式 OCR-0.5（請一字不改地執行；每次最多跑約 90 秒；還沒完成就在同一次回覆裡馬上再執行一次，直到印出「=== 文字辨識完成 ===」）
+# 預檢文字辨識程式 OCR-0.6（請一字不改地執行；每次最多跑約 90 秒；還沒完成就在同一次回覆裡馬上再執行一次，直到印出「=== 文字辨識完成 ===」）
 import os, re, json, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "OCR-0.5"
+VER = "OCR-0.6"
 BUDGET = 90
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
 T0 = time.time()
@@ -513,9 +513,10 @@ else:
                 stop = True
                 break
             t = layer(readers[name], i)
-            body = "\n".join(x for x in t.splitlines() if x.strip() not in rep_lines)
+            body = re.sub(r"\s", "", "\n".join(x for x in t.splitlines() if x.strip() not in rep_lines))
+            good = len(re.findall(r"[\u4e00-\u9fffA-Za-z0-9，。、：；（）().,:%/-]", body))
             src = "文字層"
-            if len(re.sub(r"\s", "", body)) < 30:
+            if len(body) < 30 or good < len(body) * 0.6:
                 src = "OCR"
                 try:
                     img = page_image(path, readers[name], i, how, tmpdir) if readers[name] else path
