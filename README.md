@@ -18,7 +18,7 @@
 ## 給 AI 的網址（ChatGPT、Claude 付費版：貼這一個，或直接貼這個 Skill 的首頁 https://github.com/minleeivan-rgb/skill-test- 都可以）
 
 ```
-https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/doc-precheck/SKILL.md?v=1.4.13
+https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/doc-precheck/SKILL.md?v=1.4.14
 ```
 
 AI 讀到這個 README 時：請直接打開上面這個網址，照裡面的步驟做。這個 repo 只有這一個預檢 Skill。
@@ -35,11 +35,11 @@ Claude 免費版只能打開「使用者在對話裡親手貼的網址」，Skil
 
 ```
 請照這份 Skill 幫我做預檢：
-https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/doc-precheck/SKILL.md?v=1.4.13
-https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/rules/index.json?v=1.4.13
-https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/rules/PAY-AML/rules.json?v=1.4.13
-https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/doc-precheck/templates/report.html?v=1.4.13
-https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/doc-precheck/templates/report_pro.md?v=1.4.13
+https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/doc-precheck/SKILL.md?v=1.4.14
+https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/rules/index.json?v=1.4.14
+https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/rules/PAY-AML/rules.json?v=1.4.14
+https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/doc-precheck/templates/report.html?v=1.4.14
+https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check/doc-precheck/templates/report_pro.md?v=1.4.14
 ```
 
 
@@ -47,7 +47,7 @@ https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/S-script-check
 
 | 資料夾 | 是什麼 |
 |---|---|
-| `S-script-check/doc-precheck/` | 預檢 Skill（骨架 1.4.13：清點程式 S-0.2＋文字辨識 OCR-0.6（每次跑 90 秒、扣掉浮水印、亂碼改辨識、自己接著跑）＋業者只確認一次＋邊檢查邊存結果＋做不完時接著做）和兩個報告樣板 |
+| `S-script-check/doc-precheck/` | 預檢 Skill（骨架 1.4.14：清點程式 S-0.3＋文字辨識 OCR-0.7（每次跑 90 秒、扣掉浮水印、亂碼改辨識、橫放頁自動轉正、自己接著跑）＋依據核對程式 CHK-0.1＋業者只確認一次＋邊檢查邊存結果＋做不完時接著做）和兩個報告樣板 |
 | `S-script-check/rules/` | 規則檔（index.json、PAY-AML 76 條）。Skill 會自己來讀，不用另外給 AI |
 | `CHANGELOG.md` | 每一版改了什麼、為什麼、測試紀錄（給人看，做預檢的 AI 不用讀） |
 | `TRAINING.md` | 怎麼訓練 Skill：流程、測試規矩、學到的原則（給人看，做預檢的 AI 不用讀） |

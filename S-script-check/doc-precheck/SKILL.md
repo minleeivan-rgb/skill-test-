@@ -5,7 +5,7 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 
 # 送件前文件預檢 Pre-check（共用骨架）
 
-骨架版本：**1.4.13**（測試版 S：清點程式、掃描頁先轉文字、文字辨識分段自己接著跑、業者只確認一次、邊檢查邊存結果）
+骨架版本：**1.4.14**（測試版 S：清點程式、掃描頁先轉文字、文字辨識分段自己接著跑、業者只確認一次、邊檢查邊存結果、程式核對依據）
 
 這個 Skill 只寫「怎麼檢查」，每個標的都一樣。
 「檢查什麼」寫在官方網址上的規則檔（rules.json），每次都重新讀取。
@@ -89,6 +89,7 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
      - 搜尋沒找到：換 2～3 個同義詞再搜；還是沒找到，把那份附件每頁的前幾行印出來看標題，確認真的沒有。依據寫「在〔檔名〕的文字中搜尋〔詞〕，沒有找到（共 N 頁）」。
      - **這幾種一定要看那一頁的圖，不能只看文字**：簽名、簽章、核章、用印、勾選或填寫痕跡、截圖、組織圖、證書。先用文字找到是哪一頁（例：有「簽名」「核定」字樣的頁，或附件最後一頁），再把那一頁當圖片看。程式表格的「可能有簽章的頁」可以參考。
      - 文字辨識會有錯字。看不懂、數字或日期不確定時，看那一頁的圖確認。
+     - **自評表每一頁都要看圖**（不能只看文字）：業者寫「沒有、不適用、未曾」這類說明常用底線或粗體，文字辨識會整行漏掉（例：自評表最後一頁寫「本公司未曾被銀行圈存」，文字檔裡完全沒有這一行）。
      - **手寫的日期、數字、金額、人名，一律看那一頁的圖確認**，不可以只用辨識出來的文字（手寫字很容易辨識錯，例：手寫的「16」被辨識成「10」）。依據寫你在圖上看到的。
      - 記下你當圖片看了幾頁，寫進報告的 `inventory.image_pages`：算**不重複的頁數**（同一頁看了好幾次、放大看局部，都只算 1 頁）。
    - **沒有文字檔時**（PDF 本來就有文字層，或文字辨識不能用）：
@@ -152,7 +153,7 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 
 ## 第 3 步：逐項內容檢查 Content Check
 
-**這一步在同一次回覆裡做完全部條數**。邊做邊存：每判完一條，就用 Python 把這條的結果（id、結果、依據、怎麼改）加進程式環境裡的 `_results.json`。萬一回覆真的被平台中斷，業者打「繼續」後先讀 `_results.json`，從還沒判的那條接著做，已判的不用重做。
+**這一步在同一次回覆裡做完全部條數**。邊做邊存：每判完一條，就用 Python 把這條的結果（`id`、`result`、`seen`、`fix`）加進 `/mnt/data/_results.json`（沒有 `/mnt/data` 就存 `/tmp/_results.json`；格式是一個清單，每條一筆）。萬一回覆真的被平台中斷，業者打「繼續」後先讀 `_results.json`，從還沒判的那條接著做，已判的不用重做。
 - 只用業者的檔案和規則判斷，**不要上網搜尋**。
 - 「核對到一半」「檔案很多」「回覆已經很長」都不是停下來的理由；判完全部條數、出完兩份報告才結束這次回覆。
 
@@ -168,6 +169,8 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 4. 不通過時，寫出你實際看到的內容。
 5. 日期一律照 `date_rule` 換算，寫出換算結果（例：113.04.18＝2024-04-18，超過 2 年）。
 5-1. **依據裡寫的名稱、數字、日期、原文，都要是你實際看到的**：文字檔裡找不到的字（例：粗體、底線、手寫、印章旁的字，文字辨識常漏掉），就看那一頁的圖；看圖也看不清楚，就寫「看不清楚」並標需要人工確認。**不可以用猜的或憑印象補上**（例：把「富邦銀行」寫成別家銀行）。數字照原文抄，不要自己加減重算後改寫。檔案和頁碼也要寫對（例：組織圖是「附件.組織圖.pdf」，不要寫成別的附件）。
+5-2. **判「沒寫、找不到、未填、空白、缺件」之前，先看那一頁的圖**：文字檔裡沒有，不等於文件上沒有。依據寫的那幾頁要看圖；判缺件或「自評表沒寫明」時，也要看自評表裡提到這個附件或這件事的那一頁（常在自評表最後幾頁）。圖上其實有寫 → 照寫的內容判（例：自評表寫明沒有這類情形 → 照規則判不適用或建議修正，不判缺件）。
+5-3. **引號「」裡只放文件上的原文**，一字照抄（可以從文字檔複製）；自己整理、改寫的話不要加引號。
 6. 看不清楚、找不到、沒把握 → 一律「需要人工確認」，**不可以猜成通過**。
    - 判斷是不是「沒把握」：你在通過依據裡想加「但」「建議確認」「可能被要求補件」這類話，就是沒把握，改標需要人工確認。
    - 只有 `how` 寫明的條件全部對得上才判通過；`how` 沒提到的情況，不要自己放寬。
@@ -176,6 +179,10 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
    - 例：title「資產淨值為正數」，seen 寫「權益總計為負 8,523,227 元」→ 必須修正。
 8. 一個項目要對照多份文件時，照 `self_check` 對照，不要只看一份。
 9. 有 `extract` 的項目，照格式整理到報告的「擷取資訊」。
+10. **全部條數判完後，執行「附錄：依據核對程式」（必做，一字不改）**：程式會把依據裡引號內的原文、數字，拿去和引用的那份檔案、那一頁的文字比對，列出對不上的；也會列出判成「沒有、找不到、缺件」的必須修正、建議修正。
+    - 照程式印的「怎麼處理」逐處做：改正、或看圖後加「（看圖確認）」。改完更新 `_results.json`，**在同一次回覆裡再執行一次**，直到印出「=== 核對通過 ===」，才做第 4 步。
+    - 沒有真的看圖，不可以加「（看圖確認）」；看過的頁算進 `image_pages`。
+    - 程式印「找不到文字檔」：照它說的直接做第 4 步。
 
 ## 第 4 步：產出報告 Report（兩份）
 
@@ -188,7 +195,7 @@ description: 送件前文件預檢（共用骨架）。業者要把文件送給�
 ```json
 {
  "tpl": "precheck-report-1.3",
- "skill_version": "本骨架版本，例：1.4.13",
+ "skill_version": "本骨架版本，例：1.4.14",
  "company": "自評表上的公司全名",
  "target": "標的碼，例：PAY-AML",
  "target_name": "標的名稱，例：第三方支付・洗錢防制現地查核",
@@ -369,9 +376,9 @@ print("=== 結束 ===")
 ## 附錄：文字辨識程式 OCR Script
 
 ```python
-# 預檢文字辨識程式 OCR-0.6（請一字不改地執行；每次最多跑約 90 秒；還沒完成就在同一次回覆裡馬上再執行一次，直到印出「=== 文字辨識完成 ===」）
+# 預檢文字辨識程式 OCR-0.7（請一字不改地執行；每次最多跑約 90 秒；還沒完成就在同一次回覆裡馬上再執行一次，直到印出「=== 文字辨識完成 ===」）
 import os, re, json, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "OCR-0.6"
+VER = "OCR-0.7"
 BUDGET = 90
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
 T0 = time.time()
@@ -459,6 +466,20 @@ def page_image(path, reader, i, how, tmpdir):
         fo.write(big.data)
     return out
 
+def turned(tb, img, tmpdir):
+    try:
+        o = subprocess.run([tb, img, "-", "--psm", "0"], capture_output=True, text=True, timeout=60).stdout
+        m = re.search(r"Rotate:\s*(\d+)", o)
+        if not m or m.group(1) == "0":
+            return ""
+        from PIL import Image
+        out = os.path.join(tmpdir, "r.png")
+        Image.open(img).rotate(-int(m.group(1)), expand=True).save(out)
+        return subprocess.run([tb, out, "-", "-l", "chi_tra+eng"], capture_output=True, text=True,
+                              timeout=120).stdout.strip()
+    except Exception:
+        return ""
+
 print("=== 預檢文字辨識 " + VER + " ===")
 tb, why = tool_check()
 if not tb:
@@ -468,7 +489,7 @@ else:
     from pypdf import PdfReader
     how = renderer()
     items = collect()
-    state_f = os.path.join(OUT, "state_v3.json")
+    state_f = os.path.join(OUT, "state_v4.json")
     state = json.load(open(state_f, encoding="utf-8")) if os.path.exists(state_f) else {}
     readers = {}
     for name, path in items:
@@ -522,6 +543,10 @@ else:
                     img = page_image(path, readers[name], i, how, tmpdir) if readers[name] else path
                     t = subprocess.run([tb, img, "-", "-l", "chi_tra+eng"], capture_output=True, text=True,
                                        timeout=120).stdout.strip() if img else ""
+                    if img and len(re.findall(r"[\u4e00-\u9fff]", t)) < 20 and len(re.sub(r"\s", "", t)) >= 20:
+                        t2 = turned(tb, img, tmpdir)
+                        if len(re.findall(r"[\u4e00-\u9fff]", t2)) > len(re.findall(r"[\u4e00-\u9fff]", t)) + 10:
+                            t, src = t2, "OCR 轉正"
                 except Exception:
                     t, src = "", "OCR 失敗"
             key = hashlib.md5(name.encode()).hexdigest()[:12] + "_" + str(i + 1).zfill(4)
@@ -567,5 +592,170 @@ elif tb:
     print("文字檔在：" + OUT + "（每個檔案一個 .txt，每頁開頭是「=== 檔名 第 N 頁（來源）===」）")
     print("=== 文字辨識完成 ===")
     print("本次耗時：" + str(round(time.time() - T0, 1)) + " 秒（tesseract＋" + how + "）")
+print("=== 結束 ===")
+```
+
+## 附錄：依據核對程式 Evidence Check Script
+
+```python
+# 預檢依據核對程式 CHK-0.1（請一字不改地執行；第 3 步判完全部條數後執行，印出「=== 核對通過 ===」才可以做第 4 步）
+import os, re, json, glob
+VER = "CHK-0.1"
+OUT = "/mnt/data/_ocr" if os.path.isdir("/mnt/data") and os.access("/mnt/data", os.W_OK) else "/tmp/_ocr"
+RES = [p for p in ["/mnt/data/_results.json", "/tmp/_results.json", "_results.json"] if os.path.exists(p)]
+NEG = re.compile(r"沒有?找到|找不到|未找到|未填|空白|未見|沒看到|未看到|沒有?寫|未寫|沒有?列|未列|未記載|未載明|沒有附|未附|缺件|未提供|沒有提供|不存在")
+SKIP = re.compile(r"補件時這一條也要做到")
+OKMARK = "看圖確認"
+
+
+def norm(s):
+    s = s.replace("臺", "台")
+    s = "".join(chr(ord(c) - 0xFEE0) if "！" <= c <= "～" else c for c in s)
+    return re.sub(r"[^0-9A-Za-z一-鿿]", "", s)
+
+
+print("=== 預檢依據核對 " + VER + " ===")
+pages = {}
+for f in glob.glob(os.path.join(OUT, "*.txt")):
+    name = os.path.basename(f)[:-4]
+    for blk in open(f, encoding="utf-8").read().split("\n=== ")[1:]:
+        m = re.match(r"(.*?) 第 (\d+) 頁", blk)
+        if m:
+            pages.setdefault(name, {})[int(m.group(2))] = norm(blk.split("\n", 1)[1] if "\n" in blk else "")
+if not RES:
+    print("找不到 _results.json：請先照第 3 步把每一條的結果存進 /mnt/data/_results.json（沒有 /mnt/data 就存 /tmp/_results.json），再執行一次。")
+elif not pages:
+    print("找不到文字檔（" + OUT + "）：文字辨識沒有完成，這個程式不用執行，直接做第 4 步。")
+    print("=== 核對通過 ===")
+else:
+    data = json.load(open(RES[0], encoding="utf-8"))
+    results = data.get("results", data) if isinstance(data, dict) else data
+    names = sorted(pages)
+
+    def files_for(ref):
+        r = norm(ref)
+        m = re.match(r"附件(\d+)$", r)
+        out = []
+        for n in names:
+            nn = norm(n)
+            if m:
+                if re.match(r"附件" + m.group(1) + r"(?!\d)", nn):
+                    out.append(n)
+            elif r and (r in nn or nn.startswith(r)):
+                out.append(n)
+        return out
+
+    stems = sorted({re.sub(r"\.(pdf|png|jpe?g)$", "", n, flags=re.I) for n in names}, key=len, reverse=True)
+    FREF = re.compile("|".join(re.escape(s) + r"(?:\.pdf|\.png|\.jpe?g)?" for s in stems) +
+                      r"|附件\s*\d+(?!\d)|附件\.組織圖|自評表")
+    PREF = re.compile(r"第\s*([0-9０-９][0-9０-９～~、,，\-\s]*)\s*頁")
+    QREF = re.compile(r"「([^「」]{2,80})」|“([^“”]{2,80})”")
+    NREF = re.compile(r"\d[\d,]{3,}\d")
+
+    def parse_pages(s):
+        s = "".join(chr(ord(c) - 0xFEE0) if "０" <= c <= "９" else c for c in s)
+        got = set()
+        for a, b in re.findall(r"(\d+)\s*(?:[～~\-]\s*(\d+))?", s):
+            a = int(a)
+            b = int(b) if b else a
+            got |= set(range(a, min(b, a + 60) + 1))
+        return got
+
+    def where(q, fl):
+        hit = []
+        for n in fl:
+            for p, t in pages.get(n, {}).items():
+                if q in t:
+                    hit.append((n, p))
+        return hit
+
+    def fuzzy_in(q, fl, pg):
+        if len(q) < 5:
+            return False
+        grams = {q[i:i + 2] for i in range(len(q) - 1)}
+        for n in fl:
+            for p, t in pages.get(n, {}).items():
+                if pg and not any(abs(p - x) <= 1 for x in pg):
+                    continue
+                if sum(1 for g in grams if g in t) >= 0.75 * len(grams):
+                    return True
+        return False
+
+    bad, negs, nq, nn_ = [], [], 0, 0
+    for r in results:
+        rid, res, seen = r.get("id", "?"), r.get("result", ""), r.get("seen", "") or ""
+        segs = re.split(r"[；;。\n]", seen)
+        pos, cur_f, cur_p = 0, None, set()
+        for seg in segs:
+            marked = OKMARK in seg
+            qspans = [(m.start(), m.end(), m.group(1) or m.group(2)) for m in QREF.finditer(seg)]
+            ev = []
+            for m in FREF.finditer(seg):
+                if not any(a <= m.start() < b for a, b, _ in qspans):
+                    ev.append((m.start(), "f", m.group(0)))
+            for m in PREF.finditer(seg):
+                if not any(a <= m.start() < b for a, b, _ in qspans):
+                    ev.append((m.start(), "p", m.group(1)))
+            for a, b, q in qspans:
+                ev.append((a, "q", q))
+            for m in NREF.finditer(seg):
+                if not any(a <= m.start() < b for a, b, _ in qspans):
+                    ev.append((m.start(), "n", m.group(0)))
+            for _, kind, val in sorted(ev, key=lambda x: x[0]):
+                if kind == "f":
+                    cur_f, cur_p = files_for(val) or None, set()
+                    continue
+                if kind == "p":
+                    cur_p = parse_pages(val)
+                    continue
+                q = norm(val)
+                if len(q) < 3 or len(q) > 15 or marked or ".pdf" in val.lower() or files_for(val):
+                    continue
+                if kind == "q":
+                    nq += 1
+                else:
+                    nn_ += 1
+                fl = cur_f or names
+                hits = where(q, fl)
+                if any((not cur_p) or any(abs(p - x) <= 1 for x in cur_p) for _, p in hits):
+                    continue
+                if kind == "q" and fuzzy_in(q, fl, cur_p):
+                    continue
+                said = ("、".join(cur_f) if cur_f else "（沒寫檔名）") + (" 第 " + "、".join(str(x) for x in sorted(cur_p)) + " 頁" if cur_p else "")
+                if hits:
+                    found = "同一份在第 " + "、".join(str(p) for _, p in hits[:5]) + " 頁 → 頁碼可能不對"
+                else:
+                    other = where(q, [n for n in names if n not in fl])
+                    found = "這份的文字裡沒有" + (("（" + other[0][0] + " 第 " + str(other[0][1]) + " 頁有）") if other else "")
+                bad.append((rid, val, said, found))
+        if res in ("必須修正", "建議修正") and OKMARK not in seen:
+            hit = [s_.strip() for s_ in segs if NEG.search(s_) and not SKIP.search(s_)]
+            if hit:
+                negs.append((rid, hit[0][:90]))
+    print("讀到 " + str(len(results)) + " 條結果；核對了 " + str(nq) + " 段引號內的原文、" + str(nn_) + " 個數字。")
+    if bad:
+        print("\n一、依據裡的原文或數字，在引用的檔案頁面文字裡對不上（" + str(len(bad)) + " 處）：")
+        print("| # | 規則 | 依據寫的 | 依據說在哪 | 程式找到的 |")
+        print("|---|---|---|---|---|")
+        for i, (a, b, c, d) in enumerate(bad, 1):
+            print("| " + str(i) + " | " + a + " | " + b[:40] + " | " + c[:60] + " | " + d + " |")
+    if negs:
+        print("\n二、判成「沒有、找不到、未填、缺件」的規則（" + str(len(negs)) + " 條，只列必須修正、建議修正）：")
+        print("| # | 規則 | 依據原文（節錄） |")
+        print("|---|---|---|")
+        for i, (a, b) in enumerate(negs, 1):
+            print("| " + str(i) + " | " + a + " | " + b.replace("|", "/") + " |")
+    if bad or negs:
+        print("\n怎麼處理（每一處都要做）：")
+        print("第一張表（對不上）：")
+        print("1. 引號裡的字要照原文抄。只是改寫 → 從文字檔複製原文換上，或拿掉引號改用自己的話說（程式只核對 15 字以內的引文和數字）。")
+        print("2. 檔名、頁碼寫錯 → 改成程式找到的那一份、那一頁。")
+        print("3. 人名、數字、日期、文字檔裡完全沒有的字 → 打開那一頁的原圖親眼看：圖上和依據不一樣就改正（結果也跟著改）；一樣，就在那一句（同一個「；」之間）加「（看圖確認）」。")
+        print("第二張表（說沒有）：文字辨識常整行漏掉底線、粗體、手寫、印章旁的字，所以「沒有」要看圖才算數。")
+        print("4. 打開依據寫的那幾頁原圖；判缺件、沒寫的，也要看自評表裡提到這個附件或這件事的那一頁。")
+        print("5. 圖上其實有 → 改正依據和結果（例：自評表寫了沒有這類情形 → 照規則判不適用或建議修正，不判缺件）。圖上真的沒有 → 在這條依據裡加「（看圖確認）」。")
+        print("沒有真的看圖，不可以加「（看圖確認）」。改完更新 _results.json，再執行一次這個程式，直到印出「=== 核對通過 ===」。")
+    else:
+        print("=== 核對通過 ===")
 print("=== 結束 ===")
 ```
