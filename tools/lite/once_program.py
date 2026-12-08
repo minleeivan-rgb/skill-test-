@@ -1,7 +1,7 @@
-# 預檢精簡版「一次看完」程式 ONCE-0.1（ChatGPT 路線；整個預檢只執行這一次，請一字不改）
-# 做的事：打開壓縮檔 → 清點每個檔案 → 做圖（自評表每頁、其他每份檔案的第一頁和最後一頁）→ 圖全部直接顯示在這次的輸出裡
+# 預檢精簡版「一次看完」程式 ONCE-0.2（ChatGPT 路線；整個預檢只執行這一次，請一字不改）
+# 做的事：打開壓縮檔 → 清點每個檔案 → 做圖（自評表每頁、每份檔案首末頁、全部頁 8 頁一張的縮圖）→ 圖全部直接顯示在這次的輸出裡
 import os, re, sys, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "ONCE-0.1"
+VER = "ONCE-0.2"
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
 OUT = "/mnt/data/_ocr" if os.path.isdir("/mnt/data") and os.access("/mnt/data", os.W_OK) else "/tmp/_ocr"
 KEEP = {".pdf", ".png", ".jpg", ".jpeg", ".docx", ".doc", ".xlsx", ".xls", ".odt", ".ods", ".csv", ".pptx", ".ppt", ".odp"}
@@ -96,6 +96,48 @@ def sheet(ims, labels):
     return can.resize((int(w * k), int(hh * k)), Image.LANCZOS) if k < 1 else can
 
 
+def thumbs(tiles):
+    cw, ch, bar = 330, 467, 30
+    can = Image.new("RGB", (cw * 4 + 18, (ch + bar) * 2 + 6), "white")
+    dr = ImageDraw.Draw(can)
+    for k, (lab, im) in enumerate(tiles):
+        x, y = (k % 4) * (cw + 6), (k // 4) * (ch + bar + 6)
+        im = im.copy()
+        im.thumbnail((cw, ch))
+        dr.rectangle([x, y, x + cw, y + bar - 3], fill=(225, 238, 250))
+        dr.text((x + 8, y + 4), lab, fill=(10, 40, 80), font=font(20))
+        can.paste(im, (x, y + bar))
+        dr.rectangle([x, y + bar, x + cw - 1, y + bar + ch - 1], outline=(170, 170, 170))
+    w, h = can.size
+    k = min(1.0, 1568 / max(w, h), (1150000 / (w * h)) ** 0.5)
+    return can.resize((int(w * k), int(h * k)), Image.LANCZOS) if k < 1 else can
+
+
+def small(path, i, tmp):
+    if not path.lower().endswith(".pdf"):
+        return Image.open(path).convert("RGB")
+    try:
+        import fitz
+        pm = fitz.open(path)[i].get_pixmap(dpi=60)
+        return Image.frombytes("RGB", [pm.width, pm.height], pm.samples)
+    except ImportError:
+        pass
+    if shutil.which("pdftoppm"):
+        base = os.path.join(tmp, "s")
+        subprocess.run(["pdftoppm", "-r", "60", "-f", str(i + 1), "-l", str(i + 1), "-png", "-singlefile", path, base],
+                       capture_output=True, timeout=60)
+        return Image.open(base + ".png").convert("RGB")
+    return render(path, i, tmp)
+
+
+def red(im):
+    s = im.copy()
+    s.thumbnail((300, 300))
+    b = s.convert("RGB").tobytes()
+    n = max(1, len(b) // 3)
+    return sum(1 for r, g, bb in zip(b[0::3], b[1::3], b[2::3]) if r > 150 and g < 110 and bb < 110 and r - g > 70) / n * 100
+
+
 def show(img, path, title):
     img.save(path)
     print("\n### " + title)
@@ -153,13 +195,26 @@ for k, (name, path) in enumerate(items):
             plan.append((fid, name, path, want, "首末頁"))
 print("檔案核對碼：" + hashlib.sha256("".join(sorted(shas)).encode()).hexdigest()[:16])
 print("合計：%d 個檔案、%d 頁" % (len(rows), sum(r[2] for r in rows)))
-print("\n| 編號 | 檔名 | 頁數 | 選得到字的頁 | 備註 |\n|---|---|---|---|---|")
-for r in rows:
-    print("| %s | %s | %d | %d | %s |" % r)
 tmp = tempfile.mkdtemp()
+tiles, reds = [], {}
+for k, (name, path) in enumerate(items):
+    fid = rows[k][0]
+    reds[fid] = []
+    for p in range(rows[k][2]):
+        try:
+            im = small(path, p, tmp)
+            if red(im) >= 0.08:
+                reds[fid].append(str(p + 1))
+            tiles.append(("%s p.%d" % (fid, p + 1), im))
+        except Exception:
+            pass
+print("\n| 編號 | 檔名 | 頁數 | 選得到字的頁 | 可能有紅色印章的頁 | 備註 |\n|---|---|---|---|---|---|")
+for r in rows:
+    print("| %s | %s | %d | %d | %s | %s |" % (r[0], r[1], r[2], r[3], "、".join(reds[r[0]]) or "沒有", r[4]))
 idir = os.path.join(OUT, "_once")
 os.makedirs(idir, exist_ok=True)
-print("\n下面共 %d 張圖。自評表每頁都在；其他檔案是第一頁和最後一頁（左右並排，上方標頁碼）。" % len(plan))
+nsheet = (len(tiles) + 7) // 8
+print("\n下面共 %d 張圖：先是自評表每頁和每份檔案的第一頁、最後一頁（比較清楚），最後是全部頁的縮圖 %d 張（每張 8 頁）。" % (len(plan) + nsheet, nsheet))
 for n, (fid, name, path, pg, kind) in enumerate(plan):
     try:
         ims = [render(path, p - 1, tmp) for p in pg]
@@ -167,5 +222,8 @@ for n, (fid, name, path, pg, kind) in enumerate(plan):
         show(img, os.path.join(idir, "%02d_%s.png" % (n + 1, fid)), "%s %s（%s：第 %s 頁）" % (fid, name, kind, "、".join(map(str, pg))))
     except Exception as e:
         print("\n### %s %s：做圖失敗（%s）" % (fid, name, str(e)[:60]))
+for k in range(0, len(tiles), 8):
+    part = tiles[k:k + 8]
+    show(thumbs(part), os.path.join(idir, "S%02d.png" % (k // 8 + 1)), "縮圖 S%02d（%s ～ %s）" % (k // 8 + 1, part[0][0], part[-1][0]))
 shutil.rmtree(tmp, ignore_errors=True)
-print("\n=== 一次看完完成：%d 張圖都在上面。接下來不要再執行任何程式，直接看圖判斷 ===" % len(plan))
+print("\n=== 一次看完完成：%d 張圖都在上面（自評表和首末頁 %d 張、縮圖 %d 張）。接下來不要再執行任何程式，直接看圖判斷 ===" % (len(plan) + nsheet, len(plan), nsheet))

@@ -1,11 +1,11 @@
-# 預檢精簡版存檔程式 SAVE-0.1（B 路線最後一步）
-# 只把整份精簡報告貼進下面 REPORT 的三個引號之間，FILE 改成報告檔名；其他一字不改
+# 預檢精簡版存檔程式 SAVE-0.2（B 路線最後一步）
+# 只把整份報告貼進下面 REPORT 的三個引號之間，FILE 改成報告檔名（…_PRO.md）；其他一字不改
 REPORT = """
-（把整份精簡報告貼在這裡）
+（把整份報告貼在這裡）
 """
-FILE = "預檢精簡報告.md"
+FILE = "預檢報告_PRO.md"
 import os, re
-VER = "SAVE-0.1"
+VER = "SAVE-0.2"
 OUTDIR = "/mnt/data" if os.path.isdir("/mnt/data") and os.access("/mnt/data", os.W_OK) else "/tmp"
 
 
@@ -81,7 +81,8 @@ def to_html(md_path):
            ".t.r{background:#fde8e5;color:#b03a2e}.t.a{background:#fff1d6;color:#9a6a06}.t.b{background:#e3effb;color:#245f99}"
            ".t.n{background:#eef1f4;color:#6b7c8c}.t.g{background:#e5f6ec;color:#1d6b4f}"
            "@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}}")
-    out = os.path.splitext(md_path)[0] + ".html"
+    stem = os.path.splitext(md_path)[0]
+    out = (stem[:-4] if stem.endswith("_PRO") else stem) + ".html"
     with open(out, "w", encoding="utf-8") as fo:
         fo.write("<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
                  "<title>" + H.escape(title) + "</title><style>" + css + "</style></head><body><div class='wrap'><h1>" + H.escape(title) +
@@ -93,5 +94,5 @@ def to_html(md_path):
 md = os.path.join(OUTDIR, os.path.basename(FILE))
 with open(md, "w", encoding="utf-8") as fo:
     fo.write(REPORT.strip() + "\n")
-print("文字檔 → " + md)
+print("送件用 PRO.md → " + md)
 to_html(md)

@@ -1,9 +1,9 @@
-# 預檢精簡版總覽程式 LITE-0.2（請一字不改地執行）
+# 預檢精簡版總覽程式 LITE-0.3（請一字不改地執行）
 # 用法一：python3 lite.py          → 清點全部檔案、程式讀每一頁、做 8 頁一張的縮圖；還沒做完就再執行一次
 # 用法二：python3 lite.py --zoom 檔名 頁碼 頁碼 …  → 兩頁拼一張放大看；加 --single 每頁單獨一張
-# 用法三：python3 lite.py --html 報告.md  → 把精簡報告轉成業者看的網頁（同檔名 .html）
+# 用法三：python3 lite.py --html 報告_PRO.md  → 把報告轉成業者看的網頁（同檔名去掉 _PRO 的 .html）
 import os, sys, re, json, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "LITE-0.2"
+VER = "LITE-0.3"
 T0 = time.time()
 LIMIT = 80
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
@@ -343,7 +343,8 @@ def to_html(md_path):
            ".t.r{background:#fde8e5;color:#b03a2e}.t.a{background:#fff1d6;color:#9a6a06}.t.b{background:#e3effb;color:#245f99}"
            ".t.n{background:#eef1f4;color:#6b7c8c}.t.g{background:#e5f6ec;color:#1d6b4f}"
            "@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}}")
-    out = os.path.splitext(md_path)[0] + ".html"
+    stem = os.path.splitext(md_path)[0]
+    out = (stem[:-4] if stem.endswith("_PRO") else stem) + ".html"
     with open(out, "w", encoding="utf-8") as fo:
         fo.write("<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
                  "<title>" + H.escape(title) + "</title><style>" + css + "</style></head><body><div class='wrap'><h1>" + H.escape(title) +

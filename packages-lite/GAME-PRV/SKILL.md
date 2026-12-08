@@ -5,7 +5,7 @@ description: 送件前文件預檢・免費版精簡包（GAME-PRV 網路連線�
 
 # 送件前文件預檢・精簡版 Lite（GAME-PRV）
 
-精簡版本：**lite-0.9**（總覽程式 LITE-0.2、一次看完程式 ONCE-0.1、存檔程式 SAVE-0.1）｜標的：GAME-PRV 網路連線遊戲・個人資料保護（安全維護計畫）｜規則版本：2026.12-draft-2
+精簡版本：**lite-1.0**（總覽程式 LITE-0.3、一次看完程式 ONCE-0.2、存檔程式 SAVE-0.2）｜標的：GAME-PRV 網路連線遊戲・個人資料保護（安全維護計畫）｜規則版本：2026.12-draft-2
 
 給**免費版 AI** 用。只查三件事：①缺件 ②格式 ③漏簽、漏日期、漏填。
 **不看內容**（文件有沒有寫到法規要求的事，共 35 條），這部分要用完整版 Skill，或等正式審查。
@@ -78,12 +78,12 @@ description: 送件前文件預檢・免費版精簡包（GAME-PRV 網路連線�
 
 ## 第 6 步：報告
 
-存一份 Markdown 檔：`預檢精簡報告_GAME-PRV_〔公司名稱〕_〔今天日期 YYYY-MM-DD〕.md`，照這個格式：
+和完整版一樣產出**兩個檔案**：先存送件用的 `預檢報告_GAME-PRV_〔公司名稱〕_〔今天日期 YYYY-MM-DD〕_PRO.md`（照下面的格式），再用程式轉出業者看的 `預檢報告_GAME-PRV_〔公司名稱〕_〔今天日期 YYYY-MM-DD〕.html`。
 
 ```
-# 預檢精簡報告（只查缺件、格式、漏簽漏填）
+# 預檢報告（精簡版：只查缺件、格式、漏簽漏填）
 
-- 公司：〔自評表上的公司名稱〕｜標的：GAME-PRV｜日期：〔今天〕｜精簡版本：lite-0.9
+- 公司：〔自評表上的公司名稱〕｜標的：GAME-PRV｜日期：〔今天〕｜精簡版本：lite-1.0
 - 檔案核對碼：〔程式印的〕｜檔案：〔數〕個、〔頁數〕頁
 - 看圖：縮圖 〔張〕、自評表 〔張〕、放大 〔張〕
 
@@ -105,10 +105,10 @@ description: 送件前文件預檢・免費版精簡包（GAME-PRV 網路連線�
 〔必須修正、建議修正逐條列出：哪個附件、哪一頁、要補什麼〕
 ```
 
-存好後執行 `python3 lite.py --html 〔剛存的 .md 檔名〕`，程式會轉出同檔名的 **.html（業者看的網頁版）**。不要自己寫網頁。
+存好後執行 `python3 lite.py --html 〔剛存的 _PRO.md 檔名〕`，程式會轉出 **.html（業者看的網頁版）**。不要自己寫網頁。
 
 最後在對話裡：
-1. 把 **.html 和 .md 兩個檔案都給業者下載**：.html 是業者自己看、照著修改用的；.md 是同一份內容的文字檔，留存或給審查單位參考。
+1. 把**兩個檔案都給業者下載**：.html 是業者自己看、照著修改用的；_PRO.md 是送件用的（審查單位可以用檔案核對碼確認是同一批檔案；最上面寫明是精簡版）。
 2. 用 5 行以內告訴業者：必須修正幾項、建議修正幾項、需要人工確認幾項，以及「這是精簡版，沒有檢查內容」。
 
 ## 不可以做的事
@@ -121,21 +121,21 @@ description: 送件前文件預檢・免費版精簡包（GAME-PRV 網路連線�
 
 **整個預檢只執行一次程式**。不要用程式讀 Skill、不要先打開或列出壓縮檔、不要拆成好幾段、不要為了確認再跑。
 
-1. 讀完 Skill 後，把「附錄二：一次看完程式」整段存成 `once.py`，**一字不改**執行一次。程式會打開壓縮檔、清點檔案，並把要看的圖**全部直接顯示在這次的輸出裡**：自評表每一頁、其他每份檔案的第一頁和最後一頁（左右並排，上方標「F 編號 p.頁碼」）。
-2. 程式跑完，**不要再執行任何程式**，直接看輸出裡的每一張圖。
+1. 讀完 Skill 後，把「附錄二：一次看完程式」整段存成 `once.py`，**一字不改**執行一次。程式會打開壓縮檔、清點檔案，並把要看的圖**全部直接顯示在這次的輸出裡**：①自評表每一頁、每份檔案的第一頁和最後一頁（比較清楚，左右並排）②**全部頁**的縮圖，每張 8 頁。每頁上方標「F 編號 p.頁碼」。
+2. 程式跑完，**不要再執行任何程式**，直接看輸出裡的**每一張圖，縮圖也要每張看完**（中間頁的簽章、空白欄位只在縮圖上看得到）。
 3. 照 A 路線的規則判斷：
    - 自評表：照第 2 步。
    - 缺件：照第 3 步，用程式的檔案表格和圖上的標題對附件。
    - 格式：照第 4 步，用程式的檔案表格。
    - 漏簽、漏日期：只看附件表「要核定簽章」打 ✓ 的附件。
-     - 第一頁和最後一頁**都沒有任何簽名或印章** → 必須修正（依據寫「只看了第一頁和最後一頁，核定簽章如果在其他頁，請業者自行確認」）。
+     - 首末頁和縮圖上**整份都看不到任何簽名或印章** → 必須修正。
      - 簽名欄、核定欄、日期欄是空白 → 必須修正。
      - 簽名欄裡有簽名或核定章，但旁邊和那一頁都沒有簽署日期 → 必須修正。騎縫章、頁邊的章、收件章不是核定簽章，不判這一條；核定紀錄表每一列寫了發布或修正日期、旁邊蓋核定章，算有日期。
-     - 契約（簽署頁常在中間）、財報：首末頁看不到簽署頁或核章 → 需要人工確認，不判必須修正。
+     - 契約（簽署頁常在中間）、財報：首末頁看不到簽署頁或核章 → 看縮圖找簽署頁；縮圖上看得到簽章 → 不列；看不清楚 → 需要人工確認。
      - 已經有負責人或總經理核定時，其他空白的會簽格 → 需要人工確認。
-     - 看到的頁裡，紀錄類表格整張沒勾、沒填 → 建議修正（d）；中間頁沒看，不用猜。
-4. 報告：先**直接在對話裡**照第 6 步的格式輸出整份精簡報告（Markdown），確保業者一定拿得到。第一行加註「B 路線：只看了自評表和每份檔案的第一頁、最後一頁」；「看圖」那行寫「自評表 〔張〕、首末頁 〔張〕」；第 4 節「放大確認了嗎」欄改寫「B 路線不放大」。
-5. **最後存成檔案給業者下載**：報告輸出後，把「附錄三：存檔程式」整段拿來，**只把整份報告貼進 `REPORT` 的三個引號之間、`FILE` 改成第 6 步的報告檔名**，其他一字不改，執行一次。程式會存出 .md 和業者看的 .html，兩個都給業者下載連結。這一次被擋或失敗：不要重試，告訴業者「報告已經在上面的對話裡，可以直接複製」。
+     - **中間頁只有縮圖、B 路線不能放大**：縮圖上看到空白的簽名欄、日期欄，或紀錄表整欄沒填 → 一律寫「需要人工確認」，寫出檔案編號和頁碼，請業者自己翻到那一頁確認。
+4. 報告：先**直接在對話裡**照第 6 步的格式輸出整份精簡報告（Markdown），確保業者一定拿得到。第一行加註「B 路線：全部頁看縮圖，自評表和每份檔案首末頁看清楚版，不能放大」；「看圖」那行寫「自評表和首末頁 〔張〕、縮圖 〔張〕」；第 4 節「放大確認了嗎」欄改寫「B 路線不放大」。
+5. **最後存成檔案給業者下載**：報告輸出後，把「附錄三：存檔程式」整段拿來，**只把整份報告貼進 `REPORT` 的三個引號之間、`FILE` 改成第 6 步的 `…_PRO.md` 檔名**，其他一字不改，執行一次。程式會存出送件用的 _PRO.md 和業者看的 .html，兩個都給業者下載連結。這一次被擋或失敗：不要重試，告訴業者「報告已經在上面的對話裡，可以直接複製」。
 6. 一次看完程式失敗或被擋：不要重試，告訴業者停在哪一步、為什麼，不要假裝做完。
 
 ## 附件表（GAME-PRV）
@@ -157,12 +157,12 @@ description: 送件前文件預檢・免費版精簡包（GAME-PRV 網路連線�
 ## 附錄：總覽程式 Lite Script（A 路線）
 
 ```python
-# 預檢精簡版總覽程式 LITE-0.2（請一字不改地執行）
+# 預檢精簡版總覽程式 LITE-0.3（請一字不改地執行）
 # 用法一：python3 lite.py          → 清點全部檔案、程式讀每一頁、做 8 頁一張的縮圖；還沒做完就再執行一次
 # 用法二：python3 lite.py --zoom 檔名 頁碼 頁碼 …  → 兩頁拼一張放大看；加 --single 每頁單獨一張
-# 用法三：python3 lite.py --html 報告.md  → 把精簡報告轉成業者看的網頁（同檔名 .html）
+# 用法三：python3 lite.py --html 報告_PRO.md  → 把報告轉成業者看的網頁（同檔名去掉 _PRO 的 .html）
 import os, sys, re, json, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "LITE-0.2"
+VER = "LITE-0.3"
 T0 = time.time()
 LIMIT = 80
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
@@ -502,7 +502,8 @@ def to_html(md_path):
            ".t.r{background:#fde8e5;color:#b03a2e}.t.a{background:#fff1d6;color:#9a6a06}.t.b{background:#e3effb;color:#245f99}"
            ".t.n{background:#eef1f4;color:#6b7c8c}.t.g{background:#e5f6ec;color:#1d6b4f}"
            "@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}}")
-    out = os.path.splitext(md_path)[0] + ".html"
+    stem = os.path.splitext(md_path)[0]
+    out = (stem[:-4] if stem.endswith("_PRO") else stem) + ".html"
     with open(out, "w", encoding="utf-8") as fo:
         fo.write("<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
                  "<title>" + H.escape(title) + "</title><style>" + css + "</style></head><body><div class='wrap'><h1>" + H.escape(title) +
@@ -522,10 +523,10 @@ else:
 ## 附錄二：一次看完程式 Once Script（B 路線）
 
 ```python
-# 預檢精簡版「一次看完」程式 ONCE-0.1（ChatGPT 路線；整個預檢只執行這一次，請一字不改）
-# 做的事：打開壓縮檔 → 清點每個檔案 → 做圖（自評表每頁、其他每份檔案的第一頁和最後一頁）→ 圖全部直接顯示在這次的輸出裡
+# 預檢精簡版「一次看完」程式 ONCE-0.2（ChatGPT 路線；整個預檢只執行這一次，請一字不改）
+# 做的事：打開壓縮檔 → 清點每個檔案 → 做圖（自評表每頁、每份檔案首末頁、全部頁 8 頁一張的縮圖）→ 圖全部直接顯示在這次的輸出裡
 import os, re, sys, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "ONCE-0.1"
+VER = "ONCE-0.2"
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
 OUT = "/mnt/data/_ocr" if os.path.isdir("/mnt/data") and os.access("/mnt/data", os.W_OK) else "/tmp/_ocr"
 KEEP = {".pdf", ".png", ".jpg", ".jpeg", ".docx", ".doc", ".xlsx", ".xls", ".odt", ".ods", ".csv", ".pptx", ".ppt", ".odp"}
@@ -620,6 +621,48 @@ def sheet(ims, labels):
     return can.resize((int(w * k), int(hh * k)), Image.LANCZOS) if k < 1 else can
 
 
+def thumbs(tiles):
+    cw, ch, bar = 330, 467, 30
+    can = Image.new("RGB", (cw * 4 + 18, (ch + bar) * 2 + 6), "white")
+    dr = ImageDraw.Draw(can)
+    for k, (lab, im) in enumerate(tiles):
+        x, y = (k % 4) * (cw + 6), (k // 4) * (ch + bar + 6)
+        im = im.copy()
+        im.thumbnail((cw, ch))
+        dr.rectangle([x, y, x + cw, y + bar - 3], fill=(225, 238, 250))
+        dr.text((x + 8, y + 4), lab, fill=(10, 40, 80), font=font(20))
+        can.paste(im, (x, y + bar))
+        dr.rectangle([x, y + bar, x + cw - 1, y + bar + ch - 1], outline=(170, 170, 170))
+    w, h = can.size
+    k = min(1.0, 1568 / max(w, h), (1150000 / (w * h)) ** 0.5)
+    return can.resize((int(w * k), int(h * k)), Image.LANCZOS) if k < 1 else can
+
+
+def small(path, i, tmp):
+    if not path.lower().endswith(".pdf"):
+        return Image.open(path).convert("RGB")
+    try:
+        import fitz
+        pm = fitz.open(path)[i].get_pixmap(dpi=60)
+        return Image.frombytes("RGB", [pm.width, pm.height], pm.samples)
+    except ImportError:
+        pass
+    if shutil.which("pdftoppm"):
+        base = os.path.join(tmp, "s")
+        subprocess.run(["pdftoppm", "-r", "60", "-f", str(i + 1), "-l", str(i + 1), "-png", "-singlefile", path, base],
+                       capture_output=True, timeout=60)
+        return Image.open(base + ".png").convert("RGB")
+    return render(path, i, tmp)
+
+
+def red(im):
+    s = im.copy()
+    s.thumbnail((300, 300))
+    b = s.convert("RGB").tobytes()
+    n = max(1, len(b) // 3)
+    return sum(1 for r, g, bb in zip(b[0::3], b[1::3], b[2::3]) if r > 150 and g < 110 and bb < 110 and r - g > 70) / n * 100
+
+
 def show(img, path, title):
     img.save(path)
     print("\n### " + title)
@@ -677,13 +720,26 @@ for k, (name, path) in enumerate(items):
             plan.append((fid, name, path, want, "首末頁"))
 print("檔案核對碼：" + hashlib.sha256("".join(sorted(shas)).encode()).hexdigest()[:16])
 print("合計：%d 個檔案、%d 頁" % (len(rows), sum(r[2] for r in rows)))
-print("\n| 編號 | 檔名 | 頁數 | 選得到字的頁 | 備註 |\n|---|---|---|---|---|")
-for r in rows:
-    print("| %s | %s | %d | %d | %s |" % r)
 tmp = tempfile.mkdtemp()
+tiles, reds = [], {}
+for k, (name, path) in enumerate(items):
+    fid = rows[k][0]
+    reds[fid] = []
+    for p in range(rows[k][2]):
+        try:
+            im = small(path, p, tmp)
+            if red(im) >= 0.08:
+                reds[fid].append(str(p + 1))
+            tiles.append(("%s p.%d" % (fid, p + 1), im))
+        except Exception:
+            pass
+print("\n| 編號 | 檔名 | 頁數 | 選得到字的頁 | 可能有紅色印章的頁 | 備註 |\n|---|---|---|---|---|---|")
+for r in rows:
+    print("| %s | %s | %d | %d | %s | %s |" % (r[0], r[1], r[2], r[3], "、".join(reds[r[0]]) or "沒有", r[4]))
 idir = os.path.join(OUT, "_once")
 os.makedirs(idir, exist_ok=True)
-print("\n下面共 %d 張圖。自評表每頁都在；其他檔案是第一頁和最後一頁（左右並排，上方標頁碼）。" % len(plan))
+nsheet = (len(tiles) + 7) // 8
+print("\n下面共 %d 張圖：先是自評表每頁和每份檔案的第一頁、最後一頁（比較清楚），最後是全部頁的縮圖 %d 張（每張 8 頁）。" % (len(plan) + nsheet, nsheet))
 for n, (fid, name, path, pg, kind) in enumerate(plan):
     try:
         ims = [render(path, p - 1, tmp) for p in pg]
@@ -691,21 +747,24 @@ for n, (fid, name, path, pg, kind) in enumerate(plan):
         show(img, os.path.join(idir, "%02d_%s.png" % (n + 1, fid)), "%s %s（%s：第 %s 頁）" % (fid, name, kind, "、".join(map(str, pg))))
     except Exception as e:
         print("\n### %s %s：做圖失敗（%s）" % (fid, name, str(e)[:60]))
+for k in range(0, len(tiles), 8):
+    part = tiles[k:k + 8]
+    show(thumbs(part), os.path.join(idir, "S%02d.png" % (k // 8 + 1)), "縮圖 S%02d（%s ～ %s）" % (k // 8 + 1, part[0][0], part[-1][0]))
 shutil.rmtree(tmp, ignore_errors=True)
-print("\n=== 一次看完完成：%d 張圖都在上面。接下來不要再執行任何程式，直接看圖判斷 ===" % len(plan))
+print("\n=== 一次看完完成：%d 張圖都在上面（自評表和首末頁 %d 張、縮圖 %d 張）。接下來不要再執行任何程式，直接看圖判斷 ===" % (len(plan) + nsheet, len(plan), nsheet))
 ```
 
 ## 附錄三：存檔程式 Save Script（B 路線最後一步）
 
 ```python
-# 預檢精簡版存檔程式 SAVE-0.1（B 路線最後一步）
-# 只把整份精簡報告貼進下面 REPORT 的三個引號之間，FILE 改成報告檔名；其他一字不改
+# 預檢精簡版存檔程式 SAVE-0.2（B 路線最後一步）
+# 只把整份報告貼進下面 REPORT 的三個引號之間，FILE 改成報告檔名（…_PRO.md）；其他一字不改
 REPORT = """
-（把整份精簡報告貼在這裡）
+（把整份報告貼在這裡）
 """
-FILE = "預檢精簡報告.md"
+FILE = "預檢報告_PRO.md"
 import os, re
-VER = "SAVE-0.1"
+VER = "SAVE-0.2"
 OUTDIR = "/mnt/data" if os.path.isdir("/mnt/data") and os.access("/mnt/data", os.W_OK) else "/tmp"
 
 
@@ -781,7 +840,8 @@ def to_html(md_path):
            ".t.r{background:#fde8e5;color:#b03a2e}.t.a{background:#fff1d6;color:#9a6a06}.t.b{background:#e3effb;color:#245f99}"
            ".t.n{background:#eef1f4;color:#6b7c8c}.t.g{background:#e5f6ec;color:#1d6b4f}"
            "@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}}")
-    out = os.path.splitext(md_path)[0] + ".html"
+    stem = os.path.splitext(md_path)[0]
+    out = (stem[:-4] if stem.endswith("_PRO") else stem) + ".html"
     with open(out, "w", encoding="utf-8") as fo:
         fo.write("<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
                  "<title>" + H.escape(title) + "</title><style>" + css + "</style></head><body><div class='wrap'><h1>" + H.escape(title) +
@@ -793,6 +853,6 @@ def to_html(md_path):
 md = os.path.join(OUTDIR, os.path.basename(FILE))
 with open(md, "w", encoding="utf-8") as fo:
     fo.write(REPORT.strip() + "\n")
-print("文字檔 → " + md)
+print("送件用 PRO.md → " + md)
 to_html(md)
 ```
