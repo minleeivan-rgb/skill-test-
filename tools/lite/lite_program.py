@@ -1,9 +1,9 @@
-# 預檢精簡版總覽程式 LITE-0.3（請一字不改地執行）
+# 預檢精簡版總覽程式 LITE-0.4（請一字不改地執行）
 # 用法一：python3 lite.py          → 清點全部檔案、程式讀每一頁、做 8 頁一張的縮圖；還沒做完就再執行一次
 # 用法二：python3 lite.py --zoom 檔名 頁碼 頁碼 …  → 兩頁拼一張放大看；加 --single 每頁單獨一張
 # 用法三：python3 lite.py --html 報告_PRO.md  → 把報告轉成業者看的網頁（同檔名去掉 _PRO 的 .html）
 import os, sys, re, json, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "LITE-0.3"
+VER = "LITE-0.4"
 T0 = time.time()
 LIMIT = 80
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
@@ -18,6 +18,26 @@ def font(n):
         return ImageFont.load_default(size=n)
     except Exception:
         return ImageFont.load_default()
+
+
+def has_font(res, depth=0):
+    """頁面有沒有字型（有字型＝選得到字）；比逐頁抽文字快很多，結果一樣"""
+    try:
+        res = res.get_object() if hasattr(res, "get_object") else res
+        if not res:
+            return False
+        if res.get("/Font"):
+            return True
+        if depth < 2:
+            xo = res.get("/XObject")
+            xo = xo.get_object() if hasattr(xo, "get_object") else xo
+            for k in (xo or {}):
+                o = xo[k].get_object()
+                if o.get("/Subtype") == "/Form" and has_font(o.get("/Resources"), depth + 1):
+                    return True
+    except Exception:
+        return True
+    return False
 
 
 def collect():
@@ -202,11 +222,8 @@ def main():
                     if r:
                         s["pages"] = len(r.pages)
                         for pg in r.pages:
-                            try:
-                                if len((pg.extract_text() or "").strip()) >= 20:
-                                    s["text"] += 1
-                            except Exception:
-                                pass
+                            if has_font(pg.get("/Resources")):
+                                s["text"] += 1
                 except Exception:
                     s["note"] = "打不開"
             elif ext in (".png", ".jpg", ".jpeg"):

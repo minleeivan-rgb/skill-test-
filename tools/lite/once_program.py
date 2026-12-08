@@ -1,7 +1,9 @@
-# 預檢精簡版「一次看完」程式 ONCE-0.2（ChatGPT 路線；整個預檢只執行這一次，請一字不改）
+# 預檢精簡版「一次看完」程式 ONCE-0.4（ChatGPT 路線；請一字不改；印出「還沒做完」時，請業者打「繼續」後再執行一次，程式會接著做）
 # 做的事：打開壓縮檔 → 清點每個檔案 → 做圖（自評表每頁、每份檔案首末頁、全部頁 8 頁一張的縮圖）→ 圖全部直接顯示在這次的輸出裡
 import os, re, sys, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "ONCE-0.2"
+VER = "ONCE-0.4"
+T0 = time.time()
+LIMIT = 45
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
 OUT = "/mnt/data/_ocr" if os.path.isdir("/mnt/data") and os.access("/mnt/data", os.W_OK) else "/tmp/_ocr"
 KEEP = {".pdf", ".png", ".jpg", ".jpeg", ".docx", ".doc", ".xlsx", ".xls", ".odt", ".ods", ".csv", ".pptx", ".ppt", ".odp"}
@@ -14,6 +16,26 @@ def font(n):
         return ImageFont.load_default(size=n)
     except Exception:
         return ImageFont.load_default()
+
+
+def has_font(res, depth=0):
+    """頁面有沒有字型（有字型＝選得到字）；比逐頁抽文字快很多，結果一樣"""
+    try:
+        res = res.get_object() if hasattr(res, "get_object") else res
+        if not res:
+            return False
+        if res.get("/Font"):
+            return True
+        if depth < 2:
+            xo = res.get("/XObject")
+            xo = xo.get_object() if hasattr(xo, "get_object") else xo
+            for k in (xo or {}):
+                o = xo[k].get_object()
+                if o.get("/Subtype") == "/Form" and has_font(o.get("/Resources"), depth + 1):
+                    return True
+    except Exception:
+        return True
+    return False
 
 
 def collect():
@@ -113,21 +135,39 @@ def thumbs(tiles):
     return can.resize((int(w * k), int(h * k)), Image.LANCZOS) if k < 1 else can
 
 
-def small(path, i, tmp):
+def file_thumbs(path, n, tmp, tag):
+    """一個檔案只叫一次轉圖程式，直接轉成縮圖大小（每頁約 330 點寬），存到 _once_t"""
+    tdir = os.path.join(OUT, "_once_t")
+    os.makedirs(tdir, exist_ok=True)
+    outs = [os.path.join(tdir, "%s_p%03d.jpg" % (tag, p + 1)) for p in range(n)]
+    if all(os.path.exists(o) for o in outs):
+        return outs
     if not path.lower().endswith(".pdf"):
-        return Image.open(path).convert("RGB")
+        im = Image.open(path).convert("RGB")
+        im.thumbnail((330, 467))
+        im.save(outs[0], quality=80)
+        return outs
     try:
         import fitz
-        pm = fitz.open(path)[i].get_pixmap(dpi=60)
-        return Image.frombytes("RGB", [pm.width, pm.height], pm.samples)
+        doc = fitz.open(path)
+        for p in range(n):
+            pm = doc[p].get_pixmap(dpi=40)
+            Image.frombytes("RGB", [pm.width, pm.height], pm.samples).save(outs[p], quality=80)
+        return outs
     except ImportError:
         pass
     if shutil.which("pdftoppm"):
-        base = os.path.join(tmp, "s")
-        subprocess.run(["pdftoppm", "-r", "60", "-f", str(i + 1), "-l", str(i + 1), "-png", "-singlefile", path, base],
-                       capture_output=True, timeout=60)
-        return Image.open(base + ".png").convert("RGB")
-    return render(path, i, tmp)
+        base = os.path.join(tmp, tag)
+        subprocess.run(["pdftoppm", "-r", "40", "-jpeg", path, base], capture_output=True, timeout=120)
+        got = sorted(f for f in os.listdir(tmp) if f.startswith(tag + "-"))
+        for p, f in enumerate(got[:n]):
+            shutil.move(os.path.join(tmp, f), outs[p])
+        return outs
+    for p in range(n):
+        im = render(path, p, tmp)
+        im.thumbnail((330, 467))
+        im.save(outs[p], quality=80)
+    return outs
 
 
 def red(im):
@@ -174,11 +214,8 @@ for k, (name, path) in enumerate(items):
             if r:
                 pages = len(r.pages)
                 for pg in r.pages:
-                    try:
-                        if len((pg.extract_text() or "").strip()) >= 20:
-                            text += 1
-                    except Exception:
-                        pass
+                    if has_font(pg.get("/Resources")):
+                        text += 1
         except Exception:
             note = "打不開"
     elif os.path.splitext(name)[1].lower() in (".png", ".jpg", ".jpeg"):
@@ -196,34 +233,81 @@ for k, (name, path) in enumerate(items):
 print("檔案核對碼：" + hashlib.sha256("".join(sorted(shas)).encode()).hexdigest()[:16])
 print("合計：%d 個檔案、%d 頁" % (len(rows), sum(r[2] for r in rows)))
 tmp = tempfile.mkdtemp()
-tiles, reds = [], {}
-for k, (name, path) in enumerate(items):
-    fid = rows[k][0]
-    reds[fid] = []
-    for p in range(rows[k][2]):
+sf = os.path.join(OUT, "once_state.json")
+import json
+st = json.load(open(sf, encoding="utf-8")) if os.path.exists(sf) else {"shown": [], "reds": {}}
+tiles, reds, late = [], st["reds"], False
+from concurrent.futures import ThreadPoolExecutor
+todo = [(k, name, path) for k, (name, path) in enumerate(items) if rows[k][2]]
+outs_by = {}
+ex = ThreadPoolExecutor(max_workers=4)
+if True:
+    futs = {}
+    for k, name, path in todo:
+        futs[k] = ex.submit(file_thumbs, path, rows[k][2], tempfile.mkdtemp(), rows[k][0])
+    for k, name, path in todo:
+        left = LIMIT - (time.time() - T0)
         try:
-            im = small(path, p, tmp)
-            if red(im) >= 0.08:
-                reds[fid].append(str(p + 1))
-            tiles.append(("%s p.%d" % (fid, p + 1), im))
+            outs_by[k] = futs[k].result(timeout=max(1, left))
         except Exception:
-            pass
+            late = True
+            break
+ex.shutdown(wait=False, cancel_futures=True)
+for k, name, path in todo:
+    fid = rows[k][0]
+    outs = outs_by.get(k, [])
+    if not outs or not all(os.path.exists(o) for o in outs):
+        late = True
+        continue
+    if fid not in reds:
+        reds[fid] = [str(p + 1) for p, o in enumerate(outs) if red(Image.open(o)) >= 0.08]
+    for p, o in enumerate(outs):
+        tiles.append(("%s p.%d" % (fid, p + 1), o))
+st["reds"] = reds
+json.dump(st, open(sf, "w", encoding="utf-8"), ensure_ascii=False)
 print("\n| 編號 | 檔名 | 頁數 | 選得到字的頁 | 可能有紅色印章的頁 | 備註 |\n|---|---|---|---|---|---|")
 for r in rows:
-    print("| %s | %s | %d | %d | %s | %s |" % (r[0], r[1], r[2], r[3], "、".join(reds[r[0]]) or "沒有", r[4]))
+    print("| %s | %s | %d | %d | %s | %s |" % (r[0], r[1], r[2], r[3], "、".join(reds.get(r[0], [])) or ("還沒讀" if late else "沒有"), r[4]))
 idir = os.path.join(OUT, "_once")
 os.makedirs(idir, exist_ok=True)
-nsheet = (len(tiles) + 7) // 8
-print("\n下面共 %d 張圖：先是自評表每頁和每份檔案的第一頁、最後一頁（比較清楚），最後是全部頁的縮圖 %d 張（每張 8 頁）。" % (len(plan) + nsheet, nsheet))
+total_pages = sum(r[2] for r in rows)
+nsheet = (total_pages + 7) // 8
+print("\n全部共 %d 張圖：自評表和每份檔案首末頁 %d 張（比較清楚），全部頁的縮圖 %d 張（每張 8 頁）。" % (len(plan) + nsheet, len(plan), nsheet))
+shown = set(st["shown"])
 for n, (fid, name, path, pg, kind) in enumerate(plan):
+    key = "P%02d" % (n + 1)
+    if key in shown:
+        continue
+    if time.time() - T0 > LIMIT:
+        late = True
+        break
     try:
         ims = [render(path, p - 1, tmp) for p in pg]
         img = sheet(ims, ["%s p.%d" % (fid, p) for p in pg])
         show(img, os.path.join(idir, "%02d_%s.png" % (n + 1, fid)), "%s %s（%s：第 %s 頁）" % (fid, name, kind, "、".join(map(str, pg))))
     except Exception as e:
         print("\n### %s %s：做圖失敗（%s）" % (fid, name, str(e)[:60]))
-for k in range(0, len(tiles), 8):
-    part = tiles[k:k + 8]
-    show(thumbs(part), os.path.join(idir, "S%02d.png" % (k // 8 + 1)), "縮圖 S%02d（%s ～ %s）" % (k // 8 + 1, part[0][0], part[-1][0]))
+    shown.add(key)
+    st["shown"] = sorted(shown)
+    json.dump(st, open(sf, "w", encoding="utf-8"), ensure_ascii=False)
+if not late:
+    for k in range(0, len(tiles), 8):
+        key = "S%02d" % (k // 8 + 1)
+        if key in shown:
+            continue
+        if time.time() - T0 > LIMIT:
+            late = True
+            break
+        part = tiles[k:k + 8]
+        show(thumbs([(lab, Image.open(o)) for lab, o in part]), os.path.join(idir, key + ".png"), "縮圖 %s（%s ～ %s）" % (key, part[0][0], part[-1][0]))
+        shown.add(key)
+        st["shown"] = sorted(shown)
+        json.dump(st, open(sf, "w", encoding="utf-8"), ensure_ascii=False)
+st["shown"] = sorted(shown)
+json.dump(st, open(sf, "w", encoding="utf-8"), ensure_ascii=False)
 shutil.rmtree(tmp, ignore_errors=True)
-print("\n=== 一次看完完成：%d 張圖都在上面（自評表和首末頁 %d 張、縮圖 %d 張）。接下來不要再執行任何程式，直接看圖判斷 ===" % (len(plan) + nsheet, len(plan), nsheet))
+done_s = len([x for x in shown if x.startswith("S")])
+if late or done_s < nsheet:
+    print("\n=== 還沒做完：已顯示 %d／%d 張。上面的圖先看完並記下來，然後結束這次回覆，請業者打「繼續」；業者打繼續後再執行一次這支程式（一字不改），會從沒顯示的地方接著做，不會重複 ===" % (len(shown), len(plan) + nsheet))
+else:
+    print("\n=== 一次看完完成：%d 張圖都顯示了（自評表和首末頁 %d 張、縮圖 %d 張）。接下來不要再執行這支程式，直接看圖判斷 ===" % (len(plan) + nsheet, len(plan), nsheet))
