@@ -1,6 +1,6 @@
 {
  "index_version": "2026-12-03",
- "skill_latest": "1.4.15",
+ "skill_latest": "1.4.16",
  "note": "由 tools/build_packages.py 產出，不要手改。status：上線＝可以預檢；草稿＝規則還沒經審查單位確認，只能內部測試；準備中＝還沒有規則。",
  "targets": [
   {
@@ -10,7 +10,7 @@
    "status": "草稿",
    "target_name": "網路廣告平臺・個人資料保護（安全維護計畫）",
    "total_checks": 37,
-   "rules_version": "2026.12-draft-1",
+   "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-PRV/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-PRV/rules.json"
   },
@@ -21,7 +21,7 @@
    "status": "草稿",
    "target_name": "網路廣告平臺・消費者保護（廣告）",
    "total_checks": 11,
-   "rules_version": "2026.12-draft-1",
+   "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-CNS/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-CNS/rules.json"
   },
@@ -32,7 +32,7 @@
    "status": "草稿",
    "target_name": "網路廣告平臺・防詐（詐欺犯罪危害防制條例）",
    "total_checks": 24,
-   "rules_version": "2026.12-draft-1",
+   "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-AML/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-AML/rules.json"
   },
@@ -43,7 +43,7 @@
    "status": "草稿",
    "target_name": "電商・個人資料保護（安全維護計畫）",
    "total_checks": 39,
-   "rules_version": "2026.12-draft-1",
+   "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-PRV/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-PRV/rules.json"
   },
@@ -54,7 +54,7 @@
    "status": "草稿",
    "target_name": "電商・消費者保護（網路交易定型化契約）",
    "total_checks": 17,
-   "rules_version": "2026.12-draft-1",
+   "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-CNS/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-CNS/rules.json"
   },
@@ -65,7 +65,7 @@
    "status": "草稿",
    "target_name": "電商・防詐（詐欺犯罪危害防制條例）",
    "total_checks": 18,
-   "rules_version": "2026.12-draft-1",
+   "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-AML/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-AML/rules.json"
   },
@@ -76,7 +76,7 @@
    "status": "草稿",
    "target_name": "第三方支付・個人資料保護（安全維護計畫）",
    "total_checks": 37,
-   "rules_version": "2026.12-draft-1",
+   "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/PAY-PRV/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/PAY-PRV/rules.json"
   },
@@ -87,7 +87,7 @@
    "status": "草稿",
    "target_name": "第三方支付・消費者保護（定型化契約）",
    "total_checks": 17,
-   "rules_version": "2026.12-draft-1",
+   "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/PAY-CNS/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/PAY-CNS/rules.json"
   },
@@ -109,7 +109,7 @@
    "status": "草稿",
    "target_name": "網路連線遊戲・個人資料保護（安全維護計畫）",
    "total_checks": 37,
-   "rules_version": "2026.12-draft-1",
+   "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-PRV/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-PRV/rules.json"
   },
@@ -120,7 +120,7 @@
    "status": "草稿",
    "target_name": "網路連線遊戲・消費者保護（定型化契約）",
    "total_checks": 26,
-   "rules_version": "2026.12-draft-1",
+   "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-CNS/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-CNS/rules.json"
   },
@@ -131,7 +131,7 @@
    "status": "草稿",
    "target_name": "網路連線遊戲・防詐（詐欺犯罪危害防制條例）",
    "total_checks": 18,
-   "rules_version": "2026.12-draft-1",
+   "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-AML/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-AML/rules.json"
   }
