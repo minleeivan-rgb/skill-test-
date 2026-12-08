@@ -1,0 +1,276 @@
+# 預檢精簡版總覽程式 LITE-0.1（請一字不改地執行）
+# 用法一：python3 lite.py          → 清點全部檔案、程式讀每一頁、做 8 頁一張的縮圖；還沒做完就再執行一次
+# 用法二：python3 lite.py --zoom 檔名 頁碼 頁碼 …  → 兩頁拼一張放大看；加 --single 每頁單獨一張
+import os, sys, re, json, time, shutil, hashlib, zipfile, tempfile, subprocess
+VER = "LITE-0.1"
+T0 = time.time()
+LIMIT = 80
+ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
+OUT = "/mnt/data/_ocr" if os.path.isdir("/mnt/data") and os.access("/mnt/data", os.W_OK) else "/tmp/_ocr"
+KEEP = {".pdf", ".png", ".jpg", ".jpeg", ".docx", ".doc", ".xlsx", ".xls", ".odt", ".ods", ".csv", ".pptx", ".ppt", ".odp"}
+LONG, AREA, BAR = 1568, 1150000, 30
+from PIL import Image, ImageDraw, ImageFont
+
+
+def font(n):
+    try:
+        return ImageFont.load_default(size=n)
+    except Exception:
+        return ImageFont.load_default()
+
+
+def collect():
+    skip = os.path.realpath(OUT)
+    seen, items = set(), []
+    for root in ROOTS:
+        if not os.path.isdir(root):
+            continue
+        for d, _, fs in os.walk(root):
+            if os.path.realpath(d).startswith(skip):
+                continue
+            for f in fs:
+                p = os.path.join(d, f)
+                rp = os.path.realpath(p)
+                if rp in seen or f.startswith("."):
+                    continue
+                seen.add(rp)
+                ext = os.path.splitext(f)[1].lower()
+                if ext == ".zip":
+                    with zipfile.ZipFile(p) as z:
+                        for m in z.infolist():
+                            if m.is_dir():
+                                continue
+                            n = m.filename
+                            if not (m.flag_bits & 0x800):
+                                try:
+                                    n = n.encode("cp437").decode("utf-8")
+                                except Exception:
+                                    pass
+                            base = os.path.basename(n)
+                            bext = os.path.splitext(base)[1].lower()
+                            if bext in KEEP and not base.startswith("."):
+                                out = os.path.join(OUT, "_zip", hashlib.md5(n.encode()).hexdigest()[:12] + bext)
+                                if not os.path.exists(out):
+                                    os.makedirs(os.path.dirname(out), exist_ok=True)
+                                    with open(out, "wb") as fo:
+                                        fo.write(z.read(m))
+                                items.append((base, out))
+                elif ext in KEEP:
+                    items.append((f, p))
+    return sorted(items, key=lambda x: x[0])
+
+
+def reader(path):
+    from pypdf import PdfReader
+    r = PdfReader(path)
+    note = ""
+    if r.is_encrypted:
+        try:
+            ok = r.decrypt("")
+        except Exception:
+            ok = 0
+        if not ok:
+            return None, "要密碼"
+        note = "有權限保護（不用密碼）"
+    return r, note
+
+
+def render(path, i, dpi, tmp):
+    if not path.lower().endswith(".pdf"):
+        return Image.open(path).convert("RGB")
+    try:
+        import fitz
+        pm = fitz.open(path)[i].get_pixmap(dpi=dpi)
+        return Image.frombytes("RGB", [pm.width, pm.height], pm.samples)
+    except ImportError:
+        pass
+    if shutil.which("pdftoppm"):
+        base = os.path.join(tmp, "p")
+        subprocess.run(["pdftoppm", "-r", str(dpi), "-f", str(i + 1), "-l", str(i + 1), "-png", "-singlefile", path, base],
+                       capture_output=True, timeout=60)
+        return Image.open(base + ".png").convert("RGB")
+    from pypdf import PdfReader
+    imgs = list(PdfReader(path).pages[i].images)
+    big = max(imgs, key=lambda im: len(im.data))
+    out = os.path.join(tmp, "p" + os.path.splitext(big.name)[1])
+    with open(out, "wb") as fo:
+        fo.write(big.data)
+    return Image.open(out).convert("RGB")
+
+
+def stats(im):
+    s = im.copy()
+    s.thumbnail((300, 300))
+    b = s.convert("RGB").tobytes()
+    px = list(zip(b[0::3], b[1::3], b[2::3]))
+    n = max(1, len(px))
+    red = sum(1 for r, g, b in px if r > 150 and g < 110 and b < 110 and r - g > 70) / n
+    ink = sum(1 for r, g, b in px if min(r, g, b) < 200) / n
+    return round(red * 100, 2), round(ink * 100, 2)
+
+
+def fit(can):
+    w, h = can.size
+    k = min(1.0, LONG / max(w, h), (AREA / (w * h)) ** 0.5)
+    return can.resize((max(1, int(w * k)), max(1, int(h * k))), Image.LANCZOS) if k < 1 else can
+
+
+def tile_sheet(tiles):
+    cw, ch = 330, 467
+    can = Image.new("RGB", (cw * 4 + 6 * 3, (ch + BAR) * 2 + 6), "white")
+    dr = ImageDraw.Draw(can)
+    for k, (lab, path) in enumerate(tiles):
+        x, y = (k % 4) * (cw + 6), (k // 4) * (ch + BAR + 6)
+        im = Image.open(path)
+        im.thumbnail((cw, ch))
+        dr.rectangle([x, y, x + cw, y + BAR - 3], fill=(225, 238, 250))
+        dr.text((x + 8, y + 4), lab, fill=(10, 40, 80), font=font(20))
+        can.paste(im, (x, y + BAR))
+        dr.rectangle([x, y + BAR, x + cw - 1, y + BAR + ch - 1], outline=(170, 170, 170))
+    return fit(can)
+
+
+def zoom(args):
+    single = "--single" in args
+    args = [a for a in args if a != "--single"]
+    print("=== 預檢精簡版放大 " + VER + " ===")
+    if len(args) < 2:
+        print("用法：python3 lite.py --zoom 檔名 頁碼 頁碼 ……（加 --single 每頁單獨一張）")
+        return
+    name, path = args[0], None
+    for n, p in collect():
+        if n == name:
+            path = p
+    if not path:
+        print("找不到檔案：" + name + "（檔名要和總覽表格裡的一樣）")
+        return
+    total = 1
+    if path.lower().endswith(".pdf"):
+        r, _ = reader(path)
+        total = len(r.pages) if r else 0
+    pages = []
+    for a in args[1:]:
+        m = re.fullmatch(r"(\d+)-(\d+)", a)
+        for n in (range(int(m.group(1)), int(m.group(2)) + 1) if m else ([int(a)] if a.isdigit() else [])):
+            if 1 <= n <= total and n not in pages:
+                pages.append(n)
+    tmp = tempfile.mkdtemp()
+    zdir = os.path.join(OUT, "_zoom")
+    os.makedirs(zdir, exist_ok=True)
+    tag = hashlib.md5(name.encode()).hexdigest()[:8]
+    groups = [[n] for n in pages] if single else [pages[k:k + 2] for k in range(0, len(pages), 2)]
+    for g in groups:
+        ims = [render(path, n - 1, 150, tmp) for n in g]
+        h = max(im.height for im in ims)
+        can = Image.new("RGB", (sum(im.width for im in ims) + 24 * (len(ims) - 1), h + BAR), "white")
+        dr = ImageDraw.Draw(can)
+        x = 0
+        for im, n in zip(ims, g):
+            dr.rectangle([x, 0, x + im.width, BAR - 4], fill=(225, 238, 250))
+            dr.text((x + 10, 3), "p." + str(n), fill=(10, 40, 80), font=font(24))
+            can.paste(im, (x, BAR))
+            x += im.width + 24
+        out = os.path.join(zdir, tag + "_p" + "-".join(map(str, g)) + ("_s" if single else "") + ".png")
+        fit(can).save(out)
+        print(name + " 第 " + "、".join(map(str, g)) + " 頁 → " + out)
+    shutil.rmtree(tmp, ignore_errors=True)
+    print("=== 放大完成：" + str(len(pages)) + " 頁 → " + str(len(groups)) + " 張 ===")
+
+
+def main():
+    print("=== 預檢精簡版總覽 " + VER + " ===")
+    os.makedirs(OUT, exist_ok=True)
+    tdir, sdir = os.path.join(OUT, "_thumbs"), os.path.join(OUT, "_sheets")
+    os.makedirs(tdir, exist_ok=True)
+    sf = os.path.join(OUT, "lite_state.json")
+    st = json.load(open(sf, encoding="utf-8")) if os.path.exists(sf) else {}
+    items = collect()
+    tmp = tempfile.mkdtemp()
+    stop = False
+    for k, (name, path) in enumerate(items):
+        fid = "F%02d" % (k + 1)
+        s = st.setdefault(name, {"id": fid, "pages": 0, "note": "", "text": 0, "done": [], "red": {}, "ink": {}})
+        s["id"] = fid
+        if "sha" not in s:
+            s["sha"] = hashlib.sha256(open(path, "rb").read()).hexdigest()
+            ext = os.path.splitext(name)[1].lower()
+            if ext == ".pdf":
+                try:
+                    r, note = reader(path)
+                    s["note"] = note
+                    if r:
+                        s["pages"] = len(r.pages)
+                        for pg in r.pages:
+                            try:
+                                if len((pg.extract_text() or "").strip()) >= 20:
+                                    s["text"] += 1
+                            except Exception:
+                                pass
+                except Exception:
+                    s["note"] = "打不開"
+            elif ext in (".png", ".jpg", ".jpeg"):
+                s["pages"] = 1
+            else:
+                s["note"] = "不是 PDF 或圖片，程式不看內容"
+        for i in range(s["pages"]):
+            if i + 1 in s["done"]:
+                continue
+            if time.time() - T0 > LIMIT:
+                stop = True
+                break
+            try:
+                im = render(path, i, 60, tmp)
+                red, ink = stats(im)
+                s["red"][str(i + 1)], s["ink"][str(i + 1)] = red, ink
+                im.thumbnail((330, 467))
+                im.save(os.path.join(tdir, fid + "_p%03d.png" % (i + 1)))
+            except Exception:
+                s["red"][str(i + 1)], s["ink"][str(i + 1)] = -1, -1
+            s["done"].append(i + 1)
+        json.dump(st, open(sf, "w", encoding="utf-8"), ensure_ascii=False)
+        if stop:
+            break
+    shutil.rmtree(tmp, ignore_errors=True)
+    done = sum(len(st[n]["done"]) for n, _ in items)
+    total = sum(st[n]["pages"] for n, _ in items)
+    if stop:
+        print("還沒做完：已讀 %d／%d 頁。請在同一次回覆裡馬上再執行一次（不要停下來問業者）。" % (done, total))
+        return
+    if os.path.isdir(sdir):
+        shutil.rmtree(sdir)
+    os.makedirs(sdir)
+    tiles = []
+    for name, _ in items:
+        s = st[name]
+        for p in range(1, s["pages"] + 1):
+            f = os.path.join(tdir, s["id"] + "_p%03d.png" % p)
+            if os.path.exists(f):
+                tiles.append(("%s p.%d" % (s["id"], p), f))
+    sheets = []
+    for k in range(0, len(tiles), 8):
+        out = os.path.join(sdir, "S%02d.png" % (k // 8 + 1))
+        tile_sheet(tiles[k:k + 8]).save(out)
+        sheets.append((out, tiles[k][0], tiles[min(k + 7, len(tiles) - 1)][0]))
+    code = hashlib.sha256("".join(sorted(st[n]["sha"] for n, _ in items)).encode()).hexdigest()[:16]
+    print("檔案核對碼：" + code)
+    print("合計：%d 個檔案、%d 頁" % (len(items), total))
+    print("")
+    print("| 編號 | 檔名 | 頁數 | 選得到字的頁 | 可能有紅色印章的頁 | 空白頁 | 備註 |")
+    print("|---|---|---|---|---|---|---|")
+    for name, _ in items:
+        s = st[name]
+        reds = [p for p, v in s["red"].items() if v >= 0.08]
+        blank = [p for p, v in s["ink"].items() if 0 <= v < 0.3]
+        print("| %s | %s | %d | %d | %s | %s | %s |" % (s["id"], name, s["pages"], s["text"],
+              "、".join(reds) or "沒有", "、".join(blank) or "—", s["note"] or "—"))
+    print("")
+    print("縮圖（每張 8 頁，上方標「編號 p.頁碼」）：")
+    for out, a, b in sheets:
+        print("  " + out + "（" + a + " ～ " + b + "）")
+    print("=== 總覽完成：%d 頁 → %d 張縮圖；請逐張看完 ===" % (total, len(sheets)))
+
+
+if "--zoom" in sys.argv:
+    zoom(sys.argv[sys.argv.index("--zoom") + 1:])
+else:
+    main()
