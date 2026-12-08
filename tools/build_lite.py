@@ -24,12 +24,14 @@ for t in index["targets"]:
             ("✓ " + sign[0] + ("（B 路線：簽署頁常在中間，首末頁看不到就判需要人工確認，不判必須修正）" if any(k in it["name"] for k in ("契約", "財務", "財報")) else "")) if sign else "—",
             "、".join(it.get("self_check") or []) or "—",
             "、".join(it.get("formats") or []) or "—", it.get("not_applicable_when") or "—"))
+    signs = [str(it.get("no", it["id"])) for it in r["items"] if any(any(k in c["title"] for k in ("核定", "簽章", "用印", "簽名", "核章")) for c in it["checks"])]
+    signlist = ("附件 " + "、".join(signs)) if signs else "沒有（這一包的附件都不用檢查核定簽章，a～c 只看自評表）"
     checks = [c for it in r["items"] for c in it["checks"]] + r.get("general_checks", [])
     ncontent = sum(1 for c in checks if c.get("type") == "內容")
     g1 = next((g["how"] for g in r.get("general_checks", []) if g["id"].endswith("-G1")), "基本資料欄位有沒有填。")
     s = (TPL.replace("__TNAME__", r.get("target_name", T)).replace("__T__", T)
          .replace("__RVER__", r.get("rules_version", "")).replace("__NCONTENT__", str(ncontent))
-         .replace("__G1HOW__", g1).replace("__ITEMS__", "\n".join(items)).replace("__PROGRAM__", PROG).replace("__ONCE__", ONCE).replace("__SAVE__", SAVE))
+         .replace("__G1HOW__", g1).replace("__SIGNLIST__", signlist).replace("__ITEMS__", "\n".join(items)).replace("__PROGRAM__", PROG).replace("__ONCE__", ONCE).replace("__SAVE__", SAVE))
     assert "__" not in s.replace("__init__", "").replace("__main__", "").replace("__MACOSX", ""), T
     os.makedirs(os.path.join(OUTDIR, T), exist_ok=True)
     open(os.path.join(OUTDIR, T, "SKILL.md"), "w", encoding="utf-8").write(s)

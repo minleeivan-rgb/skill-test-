@@ -131,7 +131,7 @@ function pick(code) {
    prompt: "請照這份預檢 Skill 檢查我上傳的文件：\n" + t.lite_url + "\n你是 Claude，請走 A 路線，從第 1 步開始照順序做，程式一字不改地執行。\n中間不用停下來問我，最後把 _PRO.md 和 .html 兩個檔案給我下載。"},
   {k: "gpt", name: "免費 ChatGPT", sub: "精簡版", url: t.lite_url, lite: true,
    scope: "只查缺件、格式、漏簽漏日期漏填，<b>不查內容</b>。要查內容請用付費版。",
-   tested: t.target === "PAY-AML" ? "測試中" : "",
+   tested: t.target === "PAY-AML" ? "ChatGPT 免費版實測過" : "",
    steps: ["開一個新對話（ChatGPT 免費版）", "把要送審的所有檔案壓成一個 zip 上傳（免費版一天只能上傳 3 個檔，一定要壓成一個）", "複製下面這段話，貼上送出", "做完會給兩個檔案：.html 自己看、_PRO.md 送件用。中途被中斷就打「繼續」，不用重新上傳"],
    prompt: "請照這份預檢 Skill 檢查我上傳的文件：\n" + t.lite_url + "\n你是 ChatGPT，請走 B 路線：先執行附錄二準備，再 --show 1、--show 2… 一批一批看完，不用等我。\n最後把 _PRO.md 和 .html 兩個檔案給我下載。"}];
  const draw = k => {
