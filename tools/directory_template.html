@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>預檢 Skill 總目錄</title>
+<meta name="claude:search" content="送件前文件預檢 Skill 的總目錄：4 個產業乘 3 類法規共 12 包。點產業和法規對應的格子，就會出現那一包要貼給 AI 的連結、狀態、規則條數和使用步驟，可以一鍵複製連結。看起來像一張可以點的產業乘法規對照表，旁邊是結果卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE work: a directory handed to vendors, plain and exact
+   IDEA the matrix printed on a regulator's notice: industries down, laws across, one cell per package
+   PICTURE the 4x3 matrix itself, large, each cell a button; the chosen cell opens its link card
+   COLOUR white ground, near-black ink, vermilion for the chosen cell and the live package, amber for drafts
+   TYPE Sofia Sans Condensed for codes and the title, Noto Sans TC / Instrument Sans for text
+   LAYOUT laptop: matrix left 60%, link card right; phone: title, matrix, card stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#141210,#f3eee9);--mute:light-dark(#5d5853,#b9b0a8);--line:light-dark(#e4dfda,#3a302b);--soft:light-dark(#f6f3f0,#1d1613);--acc:light-dark(#e8401a,#ff6a45);--accsoft:light-dark(#fdebe5,#3a1a10);--draft:light-dark(#b97a00,#f0b23c);--draftsoft:light-dark(#fff4dc,#33260b);--live:light-dark(#127a4a,#3fcf8a);--livesoft:light-dark(#e4f5ec,#0f2a1d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(34px,5vw,52px)/1.05 "Sofia Sans Condensed","Noto Sans TC",sans-serif;letter-spacing:-.02em;margin:0}
+h1 small{display:block;font:500 17px/1.5 "Noto Sans TC",sans-serif;letter-spacing:0;color:var(--mute);margin-top:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mx{width:100%;border-collapse:separate;border-spacing:8px}
+.mxwrap{overflow-x:auto;margin:-8px}
+.mx th{font-size:14px;font-weight:700;color:var(--mute);text-align:left;padding:0 4px}
+.mx th small{display:block;font:600 12px "Instrument Sans",sans-serif;color:var(--mute)}
+.ind{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;white-space:nowrap}
+.ind svg{width:30px;height:30px;flex:none;color:var(--ink)}
+.cell{width:100%;min-height:86px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;transition:border-color .15s,background .15s}
+.cell:hover{border-color:var(--ink)}
+.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cell b{display:block;font:800 21px/1.1 "Sofia Sans Condensed",sans-serif;letter-spacing:-.01em}
+.cell .meta{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.live{background:var(--live)}.dot.draft{background:var(--draft)}.dot.prep{background:var(--line)}
+.cell.on{border-color:var(--acc);background:var(--accsoft)}
+.cell.on b{color:var(--acc)}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:22px;background:var(--bg);position:sticky;top:16px}
+.code{font:800 44px/1 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;color:var(--acc)}
+.name{font-size:19px;font-weight:700;margin-top:6px}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin-top:10px}
+.badge.live{background:var(--livesoft);color:var(--live)}.badge.draft{background:var(--draftsoft);color:var(--draft)}.badge.prep{background:var(--soft);color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.link{display:flex;gap:8px;margin-top:18px;align-items:stretch}
+.link input{flex:1;font:15px "Instrument Sans",monospace;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.link button{flex:none;font:700 15px "Noto Sans TC",sans-serif;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;min-height:44px}
+.link button.done{background:var(--live)}
+.steps{list-style:none;padding:0;margin:20px 0 0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.steps li::before{content:counter(s);font:800 20px/1.3 "Sofia Sans Condensed",sans-serif;color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-size:14px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:6px}
+.help{margin-top:36px;border-top:1.5px solid var(--line);padding-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:20px}
+.help h2{font-size:17px;margin:0 0 6px}
+.help p{margin:0;font-size:15px;color:var(--mute)}
+details{margin-top:14px;font-size:14px;color:var(--mute)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+.cell .law{display:none;font-size:12px;color:var(--mute);font-weight:700}
+@media(max-width:600px){.mxwrap{margin:0;overflow:visible}.mx,.mx tbody{display:block}.mx thead{display:none}.mx tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}.mx tr th{grid-column:1/-1;padding:0}.mx td{display:block}.cell{min-height:72px;padding:8px}.cell b{font-size:16px}.cell .law{display:block}.cell .meta{font-size:12px;white-space:normal}.legend{flex-direction:column;gap:4px}}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+<h1>預檢 Skill 總目錄<small>送審前先讓自己的 AI 檢查文件。點你要送審的產業和法規，拿那一包的連結。</small></h1>
+<div class="grid">
+ <div>
+  <div class="mxwrap"><table class="mx" id="mx"></table></div>
+  <div class="legend"><span><i class="dot live"></i>上線：已用真實文件測過</span><span><i class="dot draft"></i>草稿：規則待審查單位確認</span></div>
+ </div>
+ <aside class="card" id="card" aria-live="polite"></aside>
+</div>
+<section class="help">
+ <div><h2>不知道是哪一包？</h2><p>看審查單位寄給你的通知，上面會寫產業和法規；或看自評表的標題。拿錯包時，AI 會停下來告訴你該用哪一包。</p></div>
+ <div><h2>用哪個 AI</h2><p>建議用 Claude 網頁版付費版。ChatGPT 付費版可以試，但它有時會自己換掉選好的模型，換掉就做不完，要改用 Claude。</p></div>
+ <div><h2>結果算不算數</h2><p>預檢只供參考，正式結果以審查單位為準。報告有兩份：HTML 給自己看，PRO.md 送件時一起附上。</p></div>
+</section>
+<p class="note">骨架版本 <span id="ver"></span>。這一頁由程式依各包資料產出。</p>
+</div></main>
+<script>
+{
+const DATA = __DATA__;
+const IND = [
+ ["ADS","網路廣告平臺",'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="7" width="24" height="16" rx="3"/><path d="M10 27h12M16 23v4M11 14l4 3 6-6"/></svg>'],
+ ["EC","電商",'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 9h22l-2 13H7z"/><path d="M11 9a5 5 0 0 1 10 0"/></svg>'],
+ ["PAY","第三方支付",'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="8" width="24" height="16" rx="3"/><path d="M4 13h24M9 19h6"/></svg>'],
+ ["GAME","網路連線遊戲",'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M9 10h14a6 6 0 0 1 6 6v1a5 5 0 0 1-9 3l-1-1h-6l-1 1a5 5 0 0 1-9-3v-1a6 6 0 0 1 6-6z"/><path d="M10 14v5M7.5 16.5h5M21 15h.01M24 18h.01"/></svg>']];
+const LAW = [["PRV","個資","Privacy"],["CNS","消保","Consumer"],["AML","洗防","AML / 防詐"]];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const by = Object.fromEntries(DATA.targets.map(t => [t.target, t]));
+const ST = {"上線":"live","草稿":"draft","準備中":"prep"};
+const mx = document.getElementById("mx");
+mx.innerHTML = "<thead><tr><th></th>" + LAW.map(l => `<th>${l[1]}<small>${l[2]}</small></th>`).join("") + "</tr></thead><tbody>" +
+ IND.map(i => "<tr><th scope=\"row\"><span class=\"ind\">" + i[2] + esc(i[1]) + "</span></th>" + LAW.map(l => {
+  const t = by[i[0] + "-" + l[0]]; if (!t) return "<td></td>";
+  return `<td><button class="cell" id="c-${esc(t.target)}" data-t="${esc(t.target)}"><span class="law">${l[1]}</span><b>${esc(t.target)}</b><span class="meta"><i class="dot ${ST[t.status] || "prep"}"></i>${esc(t.status)}・${t.total_checks || "—"} 條</span></button></td>`;
+ }).join("") + "</tr>").join("") + "</tbody>";
+const card = document.getElementById("card");
+function pick(code) {
+ const t = by[code]; if (!t) return;
+ document.querySelectorAll(".cell").forEach(b => b.classList.toggle("on", b.dataset.t === code));
+ const s = ST[t.status] || "prep";
+ const note = s === "live" ? "已用真實業者文件測過，可以使用。"
+  : s === "draft" ? "規則依現行法規寫好，還沒經審查單位確認。可以試跑，報告會寫明是草稿，只能當內部參考。"
+  : "這一包還沒有規則，貼了會停下來。";
+ card.innerHTML = `<div class="code">${esc(t.target)}</div><div class="name">${esc(t.industry)}＋${esc(t.law)}</div>
+<span class="badge ${s}">${esc(t.status)}${t.total_checks ? "・" + t.total_checks + " 條規則" : ""}</span>
+<p class="note">${note}</p>
+<div class="link"><input id="url" readonly value="${esc(t.skill_url)}" aria-label="要貼給 AI 的連結"><button id="cp" type="button">複製</button></div>
+<ol class="steps"><li>開一個新對話（建議 Claude 網頁版付費版）</li><li>貼上面這個連結</li><li>上傳要送審的所有檔案，可以打包成一個壓縮檔</li><li>AI 列出檔案對照表，你確認一次，它就會做完並給你兩份報告</li></ol>
+${t.rules_version ? `<details><summary>版本資訊</summary>規則版本 ${esc(t.rules_version)}；規則檔 ${esc(t.rules_url)}</details>` : ""}`;
+ document.getElementById("cp").onclick = e => {
+  const u = document.getElementById("url"); u.select();
+  const ok = () => { e.target.textContent = "已複製"; e.target.classList.add("done"); setTimeout(() => { e.target.textContent = "複製"; e.target.classList.remove("done"); }, 1600); };
+  (navigator.clipboard ? navigator.clipboard.writeText(u.value).then(ok, () => { document.execCommand("copy"); ok(); }) : (document.execCommand("copy"), ok()));
+ };
+ try { history.replaceState(null, "", "#" + code); } catch (e) {}
+}
+mx.addEventListener("click", e => { const b = e.target.closest(".cell"); if (!b) return; pick(b.dataset.t); if (innerWidth < 860) card.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"}); });
+document.getElementById("ver").textContent = DATA.skill_latest;
+const h = (location.hash || "").slice(1);
+pick(by[h] ? h : (DATA.targets.find(t => t.status === "上線") || DATA.targets[0]).target);
+}
+</script>
+</body>
+</html>

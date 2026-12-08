@@ -112,6 +112,7 @@ def main():
                "targets": targets},
               open(os.path.join(OUT, "index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     write_readme(targets, ver)
+    write_directory_page(targets, ver)
     print("產出完成：骨架 " + ver + "，" + str(len(targets)) + " 包")
     for t in targets:
         print("  " + t["target"].ljust(9) + t["status"] + "  " + str(t["total_checks"]) + " 條")
@@ -119,7 +120,7 @@ def main():
 
 def write_readme(targets, ver):
     mark = {"上線": "🟢 上線", "草稿": "🟡 草稿", "準備中": "⚪ 準備中"}
-    L = ["# 預檢 Skill 總目錄（12 包）", "",
+    L = ["# 預檢 Skill 總目錄（12 包）", "", "可以點選的版本：`packages/index.html`（點產業和法規，就出現那一包的連結和使用步驟）。", "",
          "每一包只檢查一個標的（產業＋法規）。**業者只拿自己那一包的連結**，貼進 AI 對話框，再上傳要送審的文件。", "",
          "骨架版本：" + ver + "（12 包共用同一份原稿，由程式產出）", "",
          "| 產業 | 法規 | 標的碼 | 狀態 | 規則條數 | 貼給 AI 的連結 |", "|---|---|---|---|---|---|"]
@@ -132,6 +133,15 @@ def write_readme(targets, ver):
           "- **貼給 AI 的連結**：Claude 付費版貼這一個連結就好；其他 AI 的用法看 repo 首頁 README。", "",
           "怎麼選：看要送審的是哪一種業務（網路廣告平臺、電商、第三方支付、網路連線遊戲）、哪一類法規（個資、消保、洗防），找到同一列。", ""]
     open(os.path.join(OUT, "README.md"), "w", encoding="utf-8").write("\n".join(L))
+
+
+def write_directory_page(targets, ver):
+    """總目錄網頁：packages/index.html（業者點產業和法規，拿那一包的連結）。"""
+    tpl = open(os.path.join(ROOT, "tools", "directory_template.html"), encoding="utf-8").read()
+    data = json.dumps({"skill_latest": ver, "targets": targets}, ensure_ascii=False).replace("</", "<\\/")
+    if tpl.count("__DATA__") != 1:
+        sys.exit("產出失敗：總目錄樣板的 __DATA__ 不是剛好 1 個")
+    open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(tpl.replace("__DATA__", data))
 
 
 if __name__ == "__main__":
