@@ -53,6 +53,17 @@ h1 small{display:block;font:500 17px/1.5 "Noto Sans TC",sans-serif;letter-spacin
 .steps{list-style:none;padding:0;margin:20px 0 0;counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .steps li::before{content:counter(s);font:800 20px/1.3 "Sofia Sans Condensed",sans-serif;color:var(--acc)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:18px}
+.tab{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 8px;cursor:pointer;font:inherit;text-align:center;line-height:1.25}
+.tab b{display:block;font-size:15px}.tab small{display:block;font-size:12px;color:var(--mute)}
+.tab.on{border-color:var(--acc);background:var(--accsoft)}.tab.on b{color:var(--acc)}
+.scope{margin-top:14px;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.scope.lite{background:var(--draftsoft);color:var(--ink)}
+.prompt{margin-top:14px}.prompt label{font-size:13px;font-weight:700;color:var(--mute)}
+.prompt textarea{width:100%;min-height:150px;margin-top:6px;font:14px/1.6 "Noto Sans TC",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical}
+.prompt button{margin-top:6px;font:700 14px "Noto Sans TC",sans-serif;padding:8px 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;min-height:40px}
+.prompt button.done{background:var(--live)}
+.tested{display:inline-block;font-size:12.5px;font-weight:700;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute)}
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-size:14px;color:var(--mute)}
 .legend span{display:flex;align-items:center;gap:6px}
 .help{margin-top:36px;border-top:1.5px solid var(--line);padding-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:20px}
@@ -67,7 +78,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
 </head>
 <body>
 <main class="band"><div class="wrap">
-<h1>預檢 Skill 總目錄<small>送審前先讓自己的 AI 檢查文件。點你要送審的產業和法規，拿那一包的連結。</small></h1>
+<h1>預檢 Skill 總目錄<small>送審前先讓自己的 AI 檢查文件。點你要送審的產業和法規，再選你用的 AI（付費版、免費 Claude、免費 ChatGPT），拿那一包的連結。</small></h1>
 <div class="grid">
  <div>
   <div class="mxwrap"><table class="mx" id="mx"></table></div>
@@ -77,7 +88,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
 </div>
 <section class="help">
  <div><h2>不知道是哪一包？</h2><p>看審查單位寄給你的通知，上面會寫產業和法規；或看自評表的標題。拿錯包時，AI 會停下來告訴你該用哪一包。</p></div>
- <div><h2>用哪個 AI</h2><p>建議用 Claude 網頁版付費版。ChatGPT 付費版可以試，但它有時會自己換掉選好的模型，換掉就做不完，要改用 Claude。</p></div>
+ <div><h2>用哪個 AI</h2><p>有付費版：用「付費版」（建議 Claude 付費版），76 條全部查。只有免費版：選「免費 Claude」或「免費 ChatGPT」，用精簡版，只查缺件、格式、漏簽漏填，不查內容。</p></div>
  <div><h2>結果算不算數</h2><p>預檢只供參考，正式結果以審查單位為準。報告有兩份：HTML 給自己看，PRO.md 送件時一起附上。</p></div>
 </section>
 <p class="note">骨架版本 <span id="ver"></span>。這一頁由程式依各包資料產出。</p>
@@ -108,17 +119,42 @@ function pick(code) {
  const note = s === "live" ? "已用真實業者文件測過，可以使用。"
   : s === "draft" ? "規則依現行法規寫好，還沒經審查單位確認。可以試跑，報告會寫明是草稿，只能當內部參考。"
   : "這一包還沒有規則，貼了會停下來。";
+ const MODES = [
+  {k: "paid", name: "付費版", sub: "完整版", url: t.skill_url, lite: false,
+   scope: "全部查：缺件、格式、內容（" + (t.total_checks || "—") + " 條規則）",
+   tested: t.target === "PAY-AML" ? "Claude 付費版實測過" : "",
+   steps: ["開一個新對話（建議 Claude 網頁版付費版）", "貼上面這個連結", "上傳要送審的所有檔案，可以打包成一個壓縮檔", "AI 列出檔案對照表，你確認一次，它就會做完並給你兩份報告"]},
+  {k: "claude", name: "免費 Claude", sub: "精簡版", url: t.lite_url, lite: true,
+   scope: "只查缺件、格式、漏簽漏日期漏填，<b>不查內容</b>。要查內容請用付費版。",
+   tested: t.target === "PAY-AML" ? "Claude 免費版實測過" : "",
+   steps: ["開一個新對話（Claude 免費版），先到設定打開「程式執行」", "把要送審的所有檔案壓成一個 zip 上傳", "複製下面這段話，貼上送出", "做完會給兩個檔案：.html 自己看、_PRO.md 送件用。用量用完會暫停，等恢復後打「繼續」"],
+   prompt: "請照這份預檢 Skill 檢查我上傳的文件：\n" + t.lite_url + "\n你是 Claude，請走 A 路線，從第 1 步開始照順序做，程式一字不改地執行。\n中間不用停下來問我，最後把 _PRO.md 和 .html 兩個檔案給我下載。"},
+  {k: "gpt", name: "免費 ChatGPT", sub: "精簡版", url: t.lite_url, lite: true,
+   scope: "只查缺件、格式、漏簽漏日期漏填，<b>不查內容</b>。要查內容請用付費版。",
+   tested: t.target === "PAY-AML" ? "測試中" : "",
+   steps: ["開一個新對話（ChatGPT 免費版）", "把要送審的所有檔案壓成一個 zip 上傳（免費版一天只能上傳 3 個檔，一定要壓成一個）", "複製下面這段話，貼上送出", "做完會給兩個檔案：.html 自己看、_PRO.md 送件用。中途被中斷就打「繼續」，不用重新上傳"],
+   prompt: "請照這份預檢 Skill 檢查我上傳的文件：\n" + t.lite_url + "\n你是 ChatGPT，請走 B 路線：先執行附錄二準備，再 --show 1、--show 2… 一批一批看完，不用等我。\n最後把 _PRO.md 和 .html 兩個檔案給我下載。"}];
+ const draw = k => {
+  const m = MODES.find(x => x.k === k) || MODES[0];
+  card.querySelector("#mode").innerHTML = `<div class="scope ${m.lite ? "lite" : ""}">${m.scope}${m.tested ? `<span class="tested">${esc(m.tested)}</span>` : ""}</div>
+<div class="link"><input id="url" readonly value="${esc(m.url)}" aria-label="要貼給 AI 的連結"><button id="cp" type="button">複製連結</button></div>
+<ol class="steps">${m.steps.map(x => "<li>" + esc(x) + "</li>").join("")}</ol>
+${m.prompt ? `<div class="prompt"><label for="pt">要貼給 AI 的話（連結已經在裡面）</label><textarea id="pt" readonly>${esc(m.prompt)}</textarea><button id="cpp" type="button">複製這段話</button></div>` : ""}`;
+  card.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.m === m.k));
+  const copy = (btn, el, label) => btn.onclick = () => { el.select(); const ok = () => { btn.textContent = "已複製"; btn.classList.add("done"); setTimeout(() => { btn.textContent = label; btn.classList.remove("done"); }, 1600); };
+   (navigator.clipboard ? navigator.clipboard.writeText(el.value).then(ok, () => { document.execCommand("copy"); ok(); }) : (document.execCommand("copy"), ok())); };
+  copy(document.getElementById("cp"), document.getElementById("url"), "複製連結");
+  if (m.prompt) copy(document.getElementById("cpp"), document.getElementById("pt"), "複製這段話");
+  window.__mode = m.k;
+ };
  card.innerHTML = `<div class="code">${esc(t.target)}</div><div class="name">${esc(t.industry)}＋${esc(t.law)}</div>
 <span class="badge ${s}">${esc(t.status)}${t.total_checks ? "・" + t.total_checks + " 條規則" : ""}</span>
 <p class="note">${note}</p>
-<div class="link"><input id="url" readonly value="${esc(t.skill_url)}" aria-label="要貼給 AI 的連結"><button id="cp" type="button">複製</button></div>
-<ol class="steps"><li>開一個新對話（建議 Claude 網頁版付費版）</li><li>貼上面這個連結</li><li>上傳要送審的所有檔案，可以打包成一個壓縮檔</li><li>AI 列出檔案對照表，你確認一次，它就會做完並給你兩份報告</li></ol>
+<div class="tabs" role="tablist">${MODES.map(m => `<button class="tab" type="button" role="tab" data-m="${m.k}"><b>${m.name}</b><small>${m.sub}</small></button>`).join("")}</div>
+<div id="mode"></div>
 ${t.rules_version ? `<details><summary>版本資訊</summary>規則版本 ${esc(t.rules_version)}；規則檔 ${esc(t.rules_url)}</details>` : ""}`;
- document.getElementById("cp").onclick = e => {
-  const u = document.getElementById("url"); u.select();
-  const ok = () => { e.target.textContent = "已複製"; e.target.classList.add("done"); setTimeout(() => { e.target.textContent = "複製"; e.target.classList.remove("done"); }, 1600); };
-  (navigator.clipboard ? navigator.clipboard.writeText(u.value).then(ok, () => { document.execCommand("copy"); ok(); }) : (document.execCommand("copy"), ok()));
- };
+ card.querySelector(".tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) draw(b.dataset.m); };
+ draw(window.__mode || "paid");
  try { history.replaceState(null, "", "#" + code); } catch (e) {}
 }
 mx.addEventListener("click", e => { const b = e.target.closest(".cell"); if (!b) return; pick(b.dataset.t); if (innerWidth < 860) card.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"}); });

@@ -12,6 +12,7 @@
    "total_checks": 37,
    "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-PRV/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/ADS-PRV/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-PRV/rules.json"
   },
   {
@@ -23,6 +24,7 @@
    "total_checks": 11,
    "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-CNS/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/ADS-CNS/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-CNS/rules.json"
   },
   {
@@ -34,6 +36,7 @@
    "total_checks": 24,
    "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-AML/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/ADS-AML/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/ADS-AML/rules.json"
   },
   {
@@ -45,6 +48,7 @@
    "total_checks": 39,
    "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-PRV/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/EC-PRV/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-PRV/rules.json"
   },
   {
@@ -56,6 +60,7 @@
    "total_checks": 17,
    "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-CNS/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/EC-CNS/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-CNS/rules.json"
   },
   {
@@ -67,6 +72,7 @@
    "total_checks": 18,
    "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-AML/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/EC-AML/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/EC-AML/rules.json"
   },
   {
@@ -78,6 +84,7 @@
    "total_checks": 37,
    "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/PAY-PRV/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/PAY-PRV/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/PAY-PRV/rules.json"
   },
   {
@@ -89,6 +96,7 @@
    "total_checks": 17,
    "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/PAY-CNS/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/PAY-CNS/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/PAY-CNS/rules.json"
   },
   {
@@ -100,6 +108,7 @@
    "total_checks": 76,
    "rules_version": "2026.12-moda-pay-aml-12",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/PAY-AML/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/PAY-AML/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/PAY-AML/rules.json"
   },
   {
@@ -111,6 +120,7 @@
    "total_checks": 37,
    "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-PRV/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/GAME-PRV/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-PRV/rules.json"
   },
   {
@@ -122,6 +132,7 @@
    "total_checks": 26,
    "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-CNS/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/GAME-CNS/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-CNS/rules.json"
   },
   {
@@ -133,6 +144,7 @@
    "total_checks": 18,
    "rules_version": "2026.12-draft-2",
    "skill_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-AML/SKILL.md",
+   "lite_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages-lite/GAME-AML/SKILL.md",
    "rules_url": "https://raw.githubusercontent.com/minleeivan-rgb/skill-test-/main/packages/GAME-AML/rules.json"
   }
  ]

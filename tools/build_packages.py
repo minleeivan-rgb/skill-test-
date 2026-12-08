@@ -106,6 +106,7 @@ def main():
                         "total_checks": rules["total_checks"] if rules else 0,
                         "rules_version": rules["rules_version"] if rules else "",
                         "skill_url": NEW_BASE + "/" + T + "/SKILL.md",
+                        "lite_url": NEW_BASE.replace("/packages", "/packages-lite") + "/" + T + "/SKILL.md",
                         "rules_url": NEW_BASE + "/" + T + "/rules.json"})
     json.dump({"index_version": idx["index_version"], "skill_latest": ver,
                "note": "由 tools/build_packages.py 產出，不要手改。status：上線＝可以預檢；草稿＝規則還沒經審查單位確認，只能內部測試；準備中＝還沒有規則。",
