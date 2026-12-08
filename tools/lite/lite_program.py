@@ -1,9 +1,9 @@
-# 預檢精簡版總覽程式 LITE-0.4（請一字不改地執行）
+# 預檢精簡版總覽程式 LITE-0.5（請一字不改地執行）
 # 用法一：python3 lite.py          → 清點全部檔案、程式讀每一頁、做 8 頁一張的縮圖；還沒做完就再執行一次
 # 用法二：python3 lite.py --zoom 檔名 頁碼 頁碼 …  → 兩頁拼一張放大看；加 --single 每頁單獨一張
 # 用法三：python3 lite.py --html 報告_PRO.md  → 把報告轉成業者看的網頁（同檔名去掉 _PRO 的 .html）
 import os, sys, re, json, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "LITE-0.4"
+VER = "LITE-0.5"
 T0 = time.time()
 LIMIT = 80
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
@@ -78,7 +78,14 @@ def collect():
                                 items.append((base, out))
                 elif ext in KEEP:
                     items.append((f, p))
-    return sorted(items, key=lambda x: x[0])
+    uniq, seen_sha = [], set()
+    for name, path in sorted(items, key=lambda x: x[0]):
+        h = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        if h in seen_sha:
+            continue
+        seen_sha.add(h)
+        uniq.append((name, path))
+    return uniq
 
 
 def reader(path):

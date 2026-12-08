@@ -5,14 +5,14 @@ description: 送件前文件預檢・免費版精簡包（GAME-AML 網路連線�
 
 # 送件前文件預檢・精簡版 Lite（GAME-AML）
 
-精簡版本：**lite-1.1**（總覽程式 LITE-0.4、一次看完程式 ONCE-0.4、存檔程式 SAVE-0.2）｜標的：GAME-AML 網路連線遊戲・防詐（詐欺犯罪危害防制條例）｜規則版本：2026.12-draft-2
+精簡版本：**lite-1.2**（總覽程式 LITE-0.5、一次看完程式 ONCE-0.5、存檔程式 SAVE-0.2）｜標的：GAME-AML 網路連線遊戲・防詐（詐欺犯罪危害防制條例）｜規則版本：2026.12-draft-2
 
 給**免費版 AI** 用。只查三件事：①缺件 ②格式 ③漏簽、漏日期、漏填。
 **不看內容**（文件有沒有寫到法規要求的事，共 16 條），這部分要用完整版 Skill，或等正式審查。
 
 ## 先選路線（一定要先做）
 
-- **你是 ChatGPT** → 走下面的「**B 路線：一次看完**」，跳過 A 路線。ChatGPT 免費版跑程式的次數非常少、每次最多 60 秒，多跑就可能被擋，所以程式盡量只跑一次。
+- **你是 ChatGPT** → 走下面的「**B 路線：一次看完**」，跳過 A 路線。ChatGPT 免費版每次執行程式最多 60 秒，所以先做好圖、再分批顯示。
 - **其他 AI（例：Claude）** → 走「**A 路線**」（第 1～6 步）。
 
 ## A 路線：省用量的規矩（一定要遵守）
@@ -83,7 +83,7 @@ description: 送件前文件預檢・免費版精簡包（GAME-AML 網路連線�
 ```
 # 預檢報告（精簡版：只查缺件、格式、漏簽漏填）
 
-- 公司：〔自評表上的公司名稱〕｜標的：GAME-AML｜日期：〔今天〕｜精簡版本：lite-1.1
+- 公司：〔自評表上的公司名稱〕｜標的：GAME-AML｜日期：〔今天〕｜精簡版本：lite-1.2
 - 檔案核對碼：〔程式印的〕｜檔案：〔數〕個、〔頁數〕頁
 - 看圖：縮圖 〔張〕、自評表 〔張〕、放大 〔張〕
 
@@ -102,7 +102,9 @@ description: 送件前文件預檢・免費版精簡包（GAME-AML 網路連線�
 | 檔案編號 | 頁 | 看到什麼（代號 a～d） | 結果 | 放大確認了嗎 |
 
 ## 5. 要補的事
-〔必須修正、建議修正逐條列出：哪個附件、哪一頁、要補什麼〕
+**必須修正（N 項）**〔逐條：哪個附件、哪一頁、要補什麼〕
+**建議修正（N 項）**〔逐條〕
+**需要人工確認（N 項）**：見第 4 節（只寫項數，不列進補件）
 ```
 
 存好後執行 `python3 lite.py --html 〔剛存的 _PRO.md 檔名〕`，程式會轉出 **.html（業者看的網頁版）**。不要自己寫網頁。
@@ -119,12 +121,14 @@ description: 送件前文件預檢・免費版精簡包（GAME-AML 網路連線�
 
 ## B 路線：一次看完（ChatGPT 用）
 
-**程式盡量只跑一次**。不要用程式讀 Skill、不要先打開或列出壓縮檔、不要自己拆成好幾段、不要為了確認再跑。
+ChatGPT 免費版每次執行程式最多 60 秒，被砍掉時那次的輸出（圖）會不見。所以先把圖**全部做好存起來**，再**一批一批顯示**（每批 10 張，很快）。不要用程式讀 Skill、不要先打開或列出壓縮檔、不要自己改程式。
 
-1. 讀完 Skill 後，把「附錄二：一次看完程式」整段存成 `once.py`，**一字不改**執行一次。程式會打開壓縮檔、清點檔案，並把要看的圖**全部直接顯示在這次的輸出裡**：①自評表每一頁、每份檔案的第一頁和最後一頁（比較清楚，左右並排）②**全部頁**的縮圖，每張 8 頁。每頁上方標「F 編號 p.頁碼」。
-2. **印出「還沒做完」**（快到 60 秒時程式會自己先停）：先看完已經顯示的圖、記下看到的，然後**結束這次回覆**，跟業者說：「圖還沒顯示完（已顯示 〔幾〕／〔總數〕 張），請打『繼續』，我會接著做。」業者打「繼續」後，**再執行一次附錄二（一字不改）**，程式會從沒顯示的地方接著做。程式被系統中斷、什麼都沒印：也一樣請業者打「繼續」再跑一次；連續兩次都被中斷才停下來說明。
-3. 印出「一次看完完成」後，**不要再執行附錄二**，直接看輸出裡的**每一張圖，縮圖也要每張看完**（中間頁的簽章、空白欄位只在縮圖上看得到）。
-4. 照 A 路線的規則判斷：
+1. **準備**：把「附錄二：一次看完程式」整段存成 `once.py`，**一字不改**執行 `python3 once.py`。程式會打開壓縮檔、清點檔案（重複上傳的同一個檔案只算一次）、把要看的圖全部做好存起來，最後印出檔案表格和「第 1 批～第 N 批」的清單。
+   - 印出「準備還沒做完」：**在同一次回覆裡馬上再執行一次** `python3 once.py`，做好的圖會留著，不會重做。
+2. **一批一批看**：依序執行 `python3 once.py --show 1`、`--show 2` …… 到最後一批。每批的圖都要看完、記下看到的，**不用等業者，直接接著跑下一批**。圖有兩種：①自評表每一頁、每份檔案的第一頁和最後一頁（清楚版，左右並排）②**全部頁**的縮圖，每張 8 頁。每頁上方標「F 編號 p.頁碼」。
+3. **回覆被平台中斷了**：業者打「繼續」後，從對話裡**最後看完的那一批的下一批**接著跑，不用重新準備、不用重新上傳。
+4. **印出「圖不見了」**（執行環境重置過）：先再執行一次 `python3 once.py` 準備（壓縮檔還在就會重做），再從還沒看的那一批接著顯示。只有程式說「找不到任何檔案」時，才請業者重新上傳。
+5. 最後一批印出「全部都顯示過了」後，照 A 路線的規則判斷：
    - 自評表：照第 2 步。
    - 缺件：照第 3 步，用程式的檔案表格和圖上的標題對附件。
    - 格式：照第 4 步，用程式的檔案表格。
@@ -135,9 +139,9 @@ description: 送件前文件預檢・免費版精簡包（GAME-AML 網路連線�
      - 契約（簽署頁常在中間）、財報：首末頁看不到簽署頁或核章 → 看縮圖找簽署頁；縮圖上看得到簽章 → 不列；看不清楚 → 需要人工確認。
      - 已經有負責人或總經理核定時，其他空白的會簽格 → 需要人工確認。
      - **中間頁只有縮圖、B 路線不能放大**：縮圖上看到空白的簽名欄、日期欄，或紀錄表整欄沒填 → 一律寫「需要人工確認」，寫出檔案編號和頁碼，請業者自己翻到那一頁確認。
-5. 報告：先**直接在對話裡**照第 6 步的格式輸出整份精簡報告（Markdown），確保業者一定拿得到。第一行加註「B 路線：全部頁看縮圖，自評表和每份檔案首末頁看清楚版，不能放大」；「看圖」那行寫「自評表和首末頁 〔張〕、縮圖 〔張〕」；第 4 節「放大確認了嗎」欄改寫「B 路線不放大」。
-6. **最後存成檔案給業者下載**：報告輸出後，把「附錄三：存檔程式」整段拿來，**只把整份報告貼進 `REPORT` 的三個引號之間、`FILE` 改成第 6 步的 `…_PRO.md` 檔名**，其他一字不改，執行一次。程式會存出送件用的 _PRO.md 和業者看的 .html，兩個都給業者下載連結。這一次被擋或失敗：不要重試，告訴業者「報告已經在上面的對話裡，可以直接複製」。
-7. 程式額度用完、被擋：不要硬試，告訴業者停在哪一步、為什麼、已經看了哪些圖，不要假裝做完。
+6. 報告：先**直接在對話裡**照第 6 步的格式輸出整份精簡報告（Markdown），確保業者一定拿得到。第一行加註「B 路線：全部頁看縮圖，自評表和每份檔案首末頁看清楚版，不能放大」；「看圖」那行寫「自評表和首末頁 〔張〕、縮圖 〔張〕」；第 4 節「放大確認了嗎」欄改寫「B 路線不放大」。
+7. **最後存成檔案給業者下載**：報告輸出後，把「附錄三：存檔程式」整段拿來，**只把整份報告貼進 `REPORT` 的三個引號之間、`FILE` 改成第 6 步的 `…_PRO.md` 檔名**，其他一字不改，執行一次。程式會存出送件用的 _PRO.md 和業者看的 .html，兩個都給業者下載連結。這一次被擋或失敗：不要重試，告訴業者「報告已經在上面的對話裡，可以直接複製」。
+8. 程式額度用完、被擋：不要硬試，告訴業者停在哪一步、為什麼、已經看了哪幾批，不要假裝做完。
 
 ## 附件表（GAME-AML）
 
@@ -153,12 +157,12 @@ description: 送件前文件預檢・免費版精簡包（GAME-AML 網路連線�
 ## 附錄：總覽程式 Lite Script（A 路線）
 
 ```python
-# 預檢精簡版總覽程式 LITE-0.4（請一字不改地執行）
+# 預檢精簡版總覽程式 LITE-0.5（請一字不改地執行）
 # 用法一：python3 lite.py          → 清點全部檔案、程式讀每一頁、做 8 頁一張的縮圖；還沒做完就再執行一次
 # 用法二：python3 lite.py --zoom 檔名 頁碼 頁碼 …  → 兩頁拼一張放大看；加 --single 每頁單獨一張
 # 用法三：python3 lite.py --html 報告_PRO.md  → 把報告轉成業者看的網頁（同檔名去掉 _PRO 的 .html）
 import os, sys, re, json, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "LITE-0.4"
+VER = "LITE-0.5"
 T0 = time.time()
 LIMIT = 80
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
@@ -233,7 +237,14 @@ def collect():
                                 items.append((base, out))
                 elif ext in KEEP:
                     items.append((f, p))
-    return sorted(items, key=lambda x: x[0])
+    uniq, seen_sha = [], set()
+    for name, path in sorted(items, key=lambda x: x[0]):
+        h = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        if h in seen_sha:
+            continue
+        seen_sha.add(h)
+        uniq.append((name, path))
+    return uniq
 
 
 def reader(path):
@@ -536,12 +547,15 @@ else:
 ## 附錄二：一次看完程式 Once Script（B 路線）
 
 ```python
-# 預檢精簡版「一次看完」程式 ONCE-0.4（ChatGPT 路線；請一字不改；印出「還沒做完」時，請業者打「繼續」後再執行一次，程式會接著做）
+# 預檢精簡版「一次看完」程式 ONCE-0.5（ChatGPT 路線；請一字不改）
+# 用法一：python3 once.py          → 準備：清點檔案、把要看的圖全部做好存起來（不顯示）；印「準備還沒做完」就再執行一次
+# 用法二：python3 once.py --show N → 顯示第 N 批圖（每批 10 張），一批一批看
 # 做的事：打開壓縮檔 → 清點每個檔案 → 做圖（自評表每頁、每份檔案首末頁、全部頁 8 頁一張的縮圖）→ 圖全部直接顯示在這次的輸出裡
 import os, re, sys, time, shutil, hashlib, zipfile, tempfile, subprocess
-VER = "ONCE-0.4"
+VER = "ONCE-0.5"
 T0 = time.time()
-LIMIT = 45
+LIMIT = 40
+BATCH = 10
 ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
 OUT = "/mnt/data/_ocr" if os.path.isdir("/mnt/data") and os.access("/mnt/data", os.W_OK) else "/tmp/_ocr"
 KEEP = {".pdf", ".png", ".jpg", ".jpeg", ".docx", ".doc", ".xlsx", ".xls", ".odt", ".ods", ".csv", ".pptx", ".ppt", ".odp"}
@@ -614,7 +628,14 @@ def collect():
                                 items.append((base, out))
                 elif ext in KEEP:
                     items.append((f, p))
-    return sorted(items, key=lambda x: x[0])
+    uniq, seen_sha = [], set()
+    for name, path in sorted(items, key=lambda x: x[0]):
+        h = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        if h in seen_sha:
+            continue
+        seen_sha.add(h)
+        uniq.append((name, path))
+    return uniq
 
 
 def render(path, i, tmp):
@@ -717,7 +738,6 @@ def red(im):
 
 
 def show(img, path, title):
-    img.save(path)
     print("\n### " + title)
     try:
         from IPython.display import display
@@ -726,129 +746,143 @@ def show(img, path, title):
         print("（圖存在 " + path + "）")
 
 
-print("=== 預檢精簡版一次看完 " + VER + " ===")
-os.makedirs(OUT, exist_ok=True)
-items = collect()
-if not items:
-    print("找不到任何檔案：請業者上傳文件（一個 zip 也可以）。")
-    sys.exit(0)
-from pypdf import PdfReader
-rows, shas, plan = [], [], []
-for k, (name, path) in enumerate(items):
-    fid = "F%02d" % (k + 1)
-    shas.append(hashlib.sha256(open(path, "rb").read()).hexdigest())
-    pages, text, note = 0, 0, ""
-    if path.lower().endswith(".pdf"):
-        try:
-            r = PdfReader(path)
-            if r.is_encrypted:
-                try:
-                    ok = r.decrypt("")
-                except Exception:
-                    ok = 0
-                note = "要密碼" if not ok else "有權限保護（不用密碼）"
-                if not ok:
-                    r = None
-            if r:
-                pages = len(r.pages)
-                for pg in r.pages:
-                    if has_font(pg.get("/Resources")):
-                        text += 1
-        except Exception:
-            note = "打不開"
-    elif os.path.splitext(name)[1].lower() in (".png", ".jpg", ".jpeg"):
-        pages = 1
-    else:
-        note = "不是 PDF 或圖片，程式不看內容"
-    rows.append((fid, name, pages, text, note or "—"))
-    if pages:
-        if any(w in name for w in SELF):
-            want = list(range(1, pages + 1))
-            plan += [(fid, name, path, want[j:j + 2], "自評表") for j in range(0, len(want), 2)]
-        else:
-            want = [1] if pages == 1 else [1, pages]
-            plan.append((fid, name, path, want, "首末頁"))
-print("檔案核對碼：" + hashlib.sha256("".join(sorted(shas)).encode()).hexdigest()[:16])
-print("合計：%d 個檔案、%d 頁" % (len(rows), sum(r[2] for r in rows)))
-tmp = tempfile.mkdtemp()
-sf = os.path.join(OUT, "once_state.json")
+
+IDIR = os.path.join(OUT, "_once")
+MAN = os.path.join(OUT, "once_manifest.json")
 import json
-st = json.load(open(sf, encoding="utf-8")) if os.path.exists(sf) else {"shown": [], "reds": {}}
-tiles, reds, late = [], st["reds"], False
-from concurrent.futures import ThreadPoolExecutor
-todo = [(k, name, path) for k, (name, path) in enumerate(items) if rows[k][2]]
-outs_by = {}
-ex = ThreadPoolExecutor(max_workers=4)
-if True:
-    futs = {}
-    for k, name, path in todo:
-        futs[k] = ex.submit(file_thumbs, path, rows[k][2], tempfile.mkdtemp(), rows[k][0])
-    for k, name, path in todo:
-        left = LIMIT - (time.time() - T0)
-        try:
-            outs_by[k] = futs[k].result(timeout=max(1, left))
-        except Exception:
+
+
+def prepare():
+    print("=== 預檢精簡版一次看完（準備） " + VER + " ===")
+    os.makedirs(IDIR, exist_ok=True)
+    items = collect()
+    if not items:
+        print("找不到任何檔案：請業者上傳文件（一個 zip 也可以）。")
+        return
+    from pypdf import PdfReader
+    rows, shas, plan = [], [], []
+    for k, (name, path) in enumerate(items):
+        fid = "F%02d" % (k + 1)
+        shas.append(hashlib.sha256(open(path, "rb").read()).hexdigest())
+        pages, text, note = 0, 0, ""
+        if path.lower().endswith(".pdf"):
+            try:
+                r = PdfReader(path)
+                if r.is_encrypted:
+                    try:
+                        ok = r.decrypt("")
+                    except Exception:
+                        ok = 0
+                    note = "要密碼" if not ok else "有權限保護（不用密碼）"
+                    if not ok:
+                        r = None
+                if r:
+                    pages = len(r.pages)
+                    for pg in r.pages:
+                        if has_font(pg.get("/Resources")):
+                            text += 1
+            except Exception:
+                note = "打不開"
+        elif os.path.splitext(name)[1].lower() in (".png", ".jpg", ".jpeg"):
+            pages = 1
+        else:
+            note = "不是 PDF 或圖片，程式不看內容"
+        rows.append([fid, name, pages, text, note or "—"])
+        if pages:
+            if any(w in name for w in SELF):
+                want = list(range(1, pages + 1))
+                plan += [[fid, k, want[j:j + 2], "自評表"] for j in range(0, len(want), 2)]
+            else:
+                plan.append([fid, k, [1] if pages == 1 else [1, pages], "首末頁"])
+    tmp = tempfile.mkdtemp()
+    late = False
+    imgs = []
+    # 1) 清楚版：自評表每頁、每份檔案首末頁
+    for n, (fid, k, pg, kind) in enumerate(plan):
+        out = os.path.join(IDIR, "C%02d_%s.png" % (n + 1, fid))
+        title = "%s %s（%s：第 %s 頁）" % (fid, items[k][0], kind, "、".join(map(str, pg)))
+        imgs.append([out, title])
+        if os.path.exists(out):
+            continue
+        if time.time() - T0 > LIMIT:
             late = True
-            break
-ex.shutdown(wait=False, cancel_futures=True)
-for k, name, path in todo:
-    fid = rows[k][0]
-    outs = outs_by.get(k, [])
-    if not outs or not all(os.path.exists(o) for o in outs):
-        late = True
-        continue
-    if fid not in reds:
-        reds[fid] = [str(p + 1) for p, o in enumerate(outs) if red(Image.open(o)) >= 0.08]
-    for p, o in enumerate(outs):
-        tiles.append(("%s p.%d" % (fid, p + 1), o))
-st["reds"] = reds
-json.dump(st, open(sf, "w", encoding="utf-8"), ensure_ascii=False)
-print("\n| 編號 | 檔名 | 頁數 | 選得到字的頁 | 可能有紅色印章的頁 | 備註 |\n|---|---|---|---|---|---|")
-for r in rows:
-    print("| %s | %s | %d | %d | %s | %s |" % (r[0], r[1], r[2], r[3], "、".join(reds.get(r[0], [])) or ("還沒讀" if late else "沒有"), r[4]))
-idir = os.path.join(OUT, "_once")
-os.makedirs(idir, exist_ok=True)
-total_pages = sum(r[2] for r in rows)
-nsheet = (total_pages + 7) // 8
-print("\n全部共 %d 張圖：自評表和每份檔案首末頁 %d 張（比較清楚），全部頁的縮圖 %d 張（每張 8 頁）。" % (len(plan) + nsheet, len(plan), nsheet))
-shown = set(st["shown"])
-for n, (fid, name, path, pg, kind) in enumerate(plan):
-    key = "P%02d" % (n + 1)
-    if key in shown:
-        continue
-    if time.time() - T0 > LIMIT:
-        late = True
-        break
-    try:
-        ims = [render(path, p - 1, tmp) for p in pg]
-        img = sheet(ims, ["%s p.%d" % (fid, p) for p in pg])
-        show(img, os.path.join(idir, "%02d_%s.png" % (n + 1, fid)), "%s %s（%s：第 %s 頁）" % (fid, name, kind, "、".join(map(str, pg))))
-    except Exception as e:
-        print("\n### %s %s：做圖失敗（%s）" % (fid, name, str(e)[:60]))
-    shown.add(key)
-    st["shown"] = sorted(shown)
-    json.dump(st, open(sf, "w", encoding="utf-8"), ensure_ascii=False)
-if not late:
-    for k in range(0, len(tiles), 8):
-        key = "S%02d" % (k // 8 + 1)
-        if key in shown:
+            continue
+        try:
+            sheet([render(items[k][1], p - 1, tmp) for p in pg], ["%s p.%d" % (fid, p) for p in pg]).save(out)
+        except Exception as e:
+            print("做圖失敗：%s（%s）" % (title, str(e)[:60]))
+    # 2) 全部頁縮圖（每張 8 頁）
+    reds, tiles = {}, []
+    for k, (name, path) in enumerate(items):
+        fid, n = rows[k][0], rows[k][2]
+        if not n:
             continue
         if time.time() - T0 > LIMIT:
             late = True
             break
-        part = tiles[k:k + 8]
-        show(thumbs([(lab, Image.open(o)) for lab, o in part]), os.path.join(idir, key + ".png"), "縮圖 %s（%s ～ %s）" % (key, part[0][0], part[-1][0]))
-        shown.add(key)
-        st["shown"] = sorted(shown)
-        json.dump(st, open(sf, "w", encoding="utf-8"), ensure_ascii=False)
-st["shown"] = sorted(shown)
-json.dump(st, open(sf, "w", encoding="utf-8"), ensure_ascii=False)
-shutil.rmtree(tmp, ignore_errors=True)
-done_s = len([x for x in shown if x.startswith("S")])
-if late or done_s < nsheet:
-    print("\n=== 還沒做完：已顯示 %d／%d 張。上面的圖先看完並記下來，然後結束這次回覆，請業者打「繼續」；業者打繼續後再執行一次這支程式（一字不改），會從沒顯示的地方接著做，不會重複 ===" % (len(shown), len(plan) + nsheet))
+        try:
+            outs = file_thumbs(path, n, tempfile.mkdtemp(), fid)
+        except Exception:
+            outs = []
+        reds[fid] = [str(p + 1) for p, o in enumerate(outs) if os.path.exists(o) and red(Image.open(o)) >= 0.08]
+        tiles += [("%s p.%d" % (fid, p + 1), o) for p, o in enumerate(outs) if os.path.exists(o)]
+    if not late:
+        for j in range(0, len(tiles), 8):
+            part = tiles[j:j + 8]
+            out = os.path.join(IDIR, "S%02d.png" % (j // 8 + 1))
+            imgs.append([out, "縮圖 S%02d（%s ～ %s）" % (j // 8 + 1, part[0][0], part[-1][0])])
+            if not os.path.exists(out):
+                if time.time() - T0 > LIMIT + 10:
+                    late = True
+                    break
+                thumbs([(lab, Image.open(o)) for lab, o in part]).save(out)
+    shutil.rmtree(tmp, ignore_errors=True)
+    if late:
+        print("=== 準備還沒做完（已做好的圖會留著）。請在同一次回覆裡馬上再執行一次 python3 once.py ===")
+        return
+    nb = (len(imgs) + BATCH - 1) // BATCH
+    json.dump({"imgs": imgs}, open(MAN, "w", encoding="utf-8"), ensure_ascii=False)
+    print("檔案核對碼：" + hashlib.sha256("".join(sorted(shas)).encode()).hexdigest()[:16])
+    print("合計：%d 個檔案、%d 頁（重複上傳的同一個檔案只算一次）" % (len(rows), sum(r[2] for r in rows)))
+    print("\n| 編號 | 檔名 | 頁數 | 選得到字的頁 | 可能有紅色印章的頁 | 備註 |\n|---|---|---|---|---|---|")
+    for r in rows:
+        print("| %s | %s | %d | %d | %s | %s |" % (r[0], r[1], r[2], r[3], "、".join(reds.get(r[0], [])) or "沒有", r[4]))
+    print("\n要看的圖共 %d 張，分 %d 批（每批 %d 張）：" % (len(imgs), nb, BATCH))
+    for b in range(nb):
+        part = imgs[b * BATCH:(b + 1) * BATCH]
+        print("  第 %d 批：python3 once.py --show %d（%s ～ %s）" % (b + 1, b + 1, os.path.basename(part[0][0]), os.path.basename(part[-1][0])))
+    print("=== 準備完成。接著依序執行 --show 1、--show 2 … 到第 %d 批，每批的圖都要看完 ===" % nb)
+
+
+def show_batch(b):
+    print("=== 預檢精簡版一次看完（第 %d 批） %s ===" % (b, VER))
+    if not os.path.exists(MAN):
+        print("圖不見了（執行環境可能重置過）：請先再執行一次 python3 once.py 準備；壓縮檔也不見了，才請業者重新上傳。")
+        return
+    imgs = json.load(open(MAN, encoding="utf-8"))["imgs"]
+    nb = (len(imgs) + BATCH - 1) // BATCH
+    part = imgs[(b - 1) * BATCH:b * BATCH]
+    if not part:
+        print("沒有第 %d 批，總共只有 %d 批。" % (b, nb))
+        return
+    if not all(os.path.exists(p) for p, _ in part):
+        print("圖不見了（執行環境可能重置過）：請先再執行一次 python3 once.py 準備，再顯示這一批。")
+        return
+    for p, title in part:
+        show(Image.open(p), p, title)
+    if b < nb:
+        print("\n=== 第 %d／%d 批顯示完。看完這批，接著執行 python3 once.py --show %d ===" % (b, nb, b + 1))
+    else:
+        print("\n=== 第 %d／%d 批顯示完，這是最後一批，全部 %d 張都顯示過了。不要再執行這支程式，開始判斷 ===" % (b, nb, len(imgs)))
+
+
+if "--show" in sys.argv:
+    try:
+        show_batch(int(sys.argv[sys.argv.index("--show") + 1]))
+    except (IndexError, ValueError):
+        print("用法：python3 once.py --show 批次號碼（例：--show 1）")
 else:
-    print("\n=== 一次看完完成：%d 張圖都顯示了（自評表和首末頁 %d 張、縮圖 %d 張）。接下來不要再執行這支程式，直接看圖判斷 ===" % (len(plan) + nsheet, len(plan), nsheet))
+    prepare()
 ```
 
 ## 附錄三：存檔程式 Save Script（B 路線最後一步）
