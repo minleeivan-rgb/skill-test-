@@ -20,7 +20,8 @@ for t in index["targets"]:
         grp = it["condition"] + ("（" + it["group"] + "）" if it.get("group") else "")
         sign = [c["title"] for c in it["checks"] if any(k in c["title"] for k in ("核定", "簽章", "用印", "簽名", "核章"))]
         items.append("| %s | %s | %s | %s | %s | %s | %s |" % (
-            it.get("no", it["id"]), it["name"], grp, "✓ " + sign[0] if sign else "—",
+            it.get("no", it["id"]), it["name"], grp,
+            ("✓ " + sign[0] + ("（B 路線：簽署頁常在中間，首末頁看不到就判需要人工確認，不判必須修正）" if any(k in it["name"] for k in ("契約", "財務", "財報")) else "")) if sign else "—",
             "、".join(it.get("self_check") or []) or "—",
             "、".join(it.get("formats") or []) or "—", it.get("not_applicable_when") or "—"))
     checks = [c for it in r["items"] for c in it["checks"]] + r.get("general_checks", [])
