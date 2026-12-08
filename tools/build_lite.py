@@ -6,6 +6,7 @@ import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TPL = open(os.path.join(ROOT, "tools/lite/lite_template.md"), encoding="utf-8").read()
 PROG = open(os.path.join(ROOT, "tools/lite/lite_program.py"), encoding="utf-8").read()
+ONCE = open(os.path.join(ROOT, "tools/lite/once_program.py"), encoding="utf-8").read()
 index = json.load(open(os.path.join(ROOT, "packages/index.json"), encoding="utf-8"))
 OUTDIR = os.path.join(ROOT, "packages-lite")
 os.makedirs(OUTDIR, exist_ok=True)
@@ -26,8 +27,8 @@ for t in index["targets"]:
     g1 = next((g["how"] for g in r.get("general_checks", []) if g["id"].endswith("-G1")), "基本資料欄位有沒有填。")
     s = (TPL.replace("__TNAME__", r.get("target_name", T)).replace("__T__", T)
          .replace("__RVER__", r.get("rules_version", "")).replace("__NCONTENT__", str(ncontent))
-         .replace("__G1HOW__", g1).replace("__ITEMS__", "\n".join(items)).replace("__PROGRAM__", PROG))
-    assert "__" not in s.replace("__init__", "").replace("__main__", ""), T
+         .replace("__G1HOW__", g1).replace("__ITEMS__", "\n".join(items)).replace("__PROGRAM__", PROG).replace("__ONCE__", ONCE))
+    assert "__" not in s.replace("__init__", "").replace("__main__", "").replace("__MACOSX", ""), T
     os.makedirs(os.path.join(OUTDIR, T), exist_ok=True)
     open(os.path.join(OUTDIR, T, "SKILL.md"), "w", encoding="utf-8").write(s)
     rows.append((T, t["industry"], t["law"], t["status"], len(s.encode("utf-8")), ncontent))
