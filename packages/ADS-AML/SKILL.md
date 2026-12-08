@@ -5,7 +5,7 @@ description: 送件前文件預檢（網路廣告平臺・防詐（詐欺犯罪�
 
 # 送件前文件預檢 Pre-check：網路廣告平臺・防詐（詐欺犯罪危害防制條例）（ADS-AML）
 
-骨架版本：**1.4.16**（測試版 S：清點程式、掃描頁先轉文字、文字辨識分段自己接著跑、業者只確認一次、邊檢查邊存結果、程式核對依據）
+骨架版本：**1.4.17**（測試版 S：清點程式、掃描頁先轉文字、看圖兩頁拼一張、文字辨識分段自己接著跑、業者只確認一次、邊檢查邊存結果、程式核對依據）
 
 這一包只檢查 **網路廣告平臺＋洗防（ADS-AML）**。
 「檢查什麼」寫在官方網址上的規則檔（rules.json），每次都重新讀取。
@@ -91,10 +91,12 @@ description: 送件前文件預檢（網路廣告平臺・防詐（詐欺犯罪�
      - 文字辨識會有錯字。看不懂、數字或日期不確定時，看那一頁的圖確認。
      - **自評表每一頁都要看圖**（沒有自評表的標的：業者基本資料、說明文件每一頁都要看圖；不能只看文字）：業者寫「沒有、不適用、未曾」這類說明常用底線或粗體，文字辨識會整行漏掉（例：自評表最後一頁寫「本公司未曾被銀行圈存」，文字檔裡完全沒有這一行）。
      - **手寫的日期、數字、金額、人名，一律看那一頁的圖確認**，不可以只用辨識出來的文字（手寫字很容易辨識錯，例：手寫的「16」被辨識成「10」）。依據寫你在圖上看到的。
-     - 記下你當圖片看了幾頁，寫進報告的 `inventory.image_pages`：算**不重複的頁數**（同一頁看了好幾次、放大看局部，都只算 1 頁）。
+     - **看圖一律兩頁拼一張（省用量）**：上面要看圖的頁，不要一頁一頁直接開 PDF，用附錄的「拼圖程式」把同一份檔案要看的頁，兩頁拼成一張圖再看（例：`python3 pair.py 自評表.pdf 1 2 3 4 5 6 7 8` 產出 4 張）。拼一張和看一頁花的用量差不多，看圖次數少一半。圖上方標了 p.1、p.2，依據寫的頁碼照標示寫。
+     - **拼圖上看不清楚，就單頁重看**：小字、手寫的數字和日期、金額、人名、印章裡的字，在拼圖上只要有一點不確定，加 `--single` 把那一頁單獨轉成一張再看（例：`python3 pair.py 附件3.pdf 16 --single`）。不可以看不清楚還照猜的寫。
+     - 記下你當圖片看了幾頁，寫進報告的 `inventory.image_pages`：算**不重複的頁數**（同一頁看了好幾次、放大看局部，都只算 1 頁）。拼圖的一張算 2 頁。
    - **沒有文字檔時**（PDF 本來就有文字層，或文字辨識不能用）：
      - 有文字的 PDF：讀文字，也要看頁面（簽章、用印、表格常在圖片裡）。
-     - 選不到文字的 PDF（掃描檔）、圖片：**把每一頁當圖片看**。選不到文字不等於讀不了。
+     - 選不到文字的 PDF（掃描檔）、圖片：**把每一頁當圖片看**，一樣用拼圖程式兩頁拼一張，看不清楚就單頁重看。選不到文字不等於讀不了。
      - 不可以只用程式搜關鍵字就下判斷；程式只能用來幫忙找頁碼，結果要你親眼看過那一頁才算。
 7. 真的讀不了的檔案（打不開、要密碼、你沒辦法看圖片、看了也看不清楚）：告訴業者是哪個檔案、為什麼。和它有關的檢查一律標「需要人工確認」，原因寫「AI 讀不了這個檔案：〔原因〕」，**不可以判通過**。「有關」只算這個檔案對應的項目裡的條數。通用檢查照各自的 `how` 判：專門判這種情況的照判（例：要密碼 → 「不用密碼就打得開」判必須修正）；「檔案對得到項目」這條，讀不了的檔案看檔名對；其他看整包的（公司名稱一致、日期、文字層）照讀得到的檔案判，在依據寫「〔檔名〕讀不了，沒有算進來」。
 8. **讀不了的檔案超過收到檔案的一半**：照「停止時怎麼說」停止，不產出報告。
@@ -200,7 +202,7 @@ description: 送件前文件預檢（網路廣告平臺・防詐（詐欺犯罪�
 ```json
 {
  "tpl": "precheck-report-1.3",
- "skill_version": "本骨架版本，例：1.4.16",
+ "skill_version": "本骨架版本，例：1.4.17",
  "company": "自評表上的公司全名（沒有自評表時用業者基本資料或主要文件抬頭的全名）",
  "target": "標的碼，例：PAY-AML",
  "target_name": "標的名稱，例：第三方支付・洗錢防制現地查核",
@@ -598,6 +600,143 @@ elif tb:
     print("=== 文字辨識完成 ===")
     print("本次耗時：" + str(round(time.time() - T0, 1)) + " 秒（tesseract＋" + how + "）")
 print("=== 結束 ===")
+```
+
+## 附錄：拼圖程式 Page Pair Script
+
+```python
+# 預檢拼圖程式 PAIR-0.1（請一字不改地執行；用法：python3 pair.py 檔名 頁碼 頁碼 ……；加 --single 就每頁單獨一張）
+import os, sys, re, shutil, subprocess, tempfile, zipfile, hashlib
+VER = "PAIR-0.1"
+ROOTS = ["/mnt/data", "/mnt/user-data/uploads"]
+OUT = "/mnt/data/_ocr" if os.path.isdir("/mnt/data") and os.access("/mnt/data", os.W_OK) else "/tmp/_ocr"
+LONG, AREA, GAP, BAR = 1568, 1150000, 24, 34
+from PIL import Image, ImageDraw, ImageFont
+
+def find(name):
+    skip = os.path.realpath(OUT)
+    zips = []
+    for root in ROOTS:
+        if not os.path.isdir(root):
+            continue
+        for d, _, fs in os.walk(root):
+            if os.path.realpath(d).startswith(skip):
+                continue
+            if name in fs:
+                return os.path.join(d, name)
+            zips += [os.path.join(d, f) for f in fs if f.lower().endswith(".zip")]
+    for zp in zips:
+        try:
+            with zipfile.ZipFile(zp) as z:
+                for m in z.infolist():
+                    n = m.filename
+                    if not (m.flag_bits & 0x800):
+                        try:
+                            n = n.encode("cp437").decode("utf-8")
+                        except Exception:
+                            pass
+                    if os.path.basename(n) == name:
+                        out = os.path.join(OUT, "_zip", hashlib.md5(n.encode()).hexdigest()[:12] + os.path.splitext(name)[1].lower())
+                        if not os.path.exists(out):
+                            os.makedirs(os.path.dirname(out), exist_ok=True)
+                            with open(out, "wb") as fo:
+                                fo.write(z.read(m))
+                        return out
+        except Exception:
+            pass
+    return None
+
+def count(path):
+    if not path.lower().endswith(".pdf"):
+        return 1
+    from pypdf import PdfReader
+    r = PdfReader(path)
+    if r.is_encrypted:
+        r.decrypt("")
+    return len(r.pages)
+
+def render(path, i, tmp):
+    if not path.lower().endswith(".pdf"):
+        return Image.open(path).convert("RGB")
+    try:
+        import fitz
+        pm = fitz.open(path)[i].get_pixmap(dpi=150)
+        return Image.frombytes("RGB", [pm.width, pm.height], pm.samples)
+    except ImportError:
+        pass
+    if shutil.which("pdftoppm"):
+        base = os.path.join(tmp, "p")
+        subprocess.run(["pdftoppm", "-r", "150", "-f", str(i + 1), "-l", str(i + 1), "-png", "-singlefile", path, base],
+                       capture_output=True, timeout=60)
+        return Image.open(base + ".png").convert("RGB")
+    from pypdf import PdfReader
+    imgs = list(PdfReader(path).pages[i].images)
+    big = max(imgs, key=lambda im: len(im.data))
+    out = os.path.join(tmp, "p" + os.path.splitext(big.name)[1])
+    with open(out, "wb") as fo:
+        fo.write(big.data)
+    return Image.open(out).convert("RGB")
+
+def font():
+    try:
+        return ImageFont.load_default(size=24)
+    except Exception:
+        return ImageFont.load_default()
+
+def sheet(ims, nums):
+    h = max(im.height for im in ims)
+    w = sum(im.width for im in ims) + GAP * (len(ims) - 1)
+    k = min(1.0, LONG / max(w, h + BAR), (AREA / (w * (h + BAR))) ** 0.5)
+    ims = [im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS) for im in ims]
+    gap = int(GAP * k)
+    W = sum(im.width for im in ims) + gap * (len(ims) - 1)
+    H = max(im.height for im in ims) + BAR
+    can = Image.new("RGB", (W, H), "white")
+    dr = ImageDraw.Draw(can)
+    x = 0
+    for im, n in zip(ims, nums):
+        dr.rectangle([x, 0, x + im.width, BAR - 4], fill=(225, 238, 250))
+        dr.text((x + 10, 4), "p." + str(n), fill=(10, 40, 80), font=font())
+        can.paste(im, (x, BAR))
+        x += im.width + gap
+    if len(ims) > 1:
+        sx = ims[0].width + gap // 2
+        dr.line([sx, 0, sx, H], fill=(150, 150, 150), width=2)
+    return can
+
+args = [a for a in sys.argv[1:] if a != "--single"]
+single = "--single" in sys.argv[1:]
+print("=== 預檢拼圖 " + VER + " ===")
+if len(args) < 2:
+    print("用法：python3 pair.py 檔名 頁碼 頁碼 ……（頁碼從 1 開始；加 --single 每頁單獨一張）")
+    sys.exit(0)
+name = args[0]
+path = find(name)
+if not path:
+    print("找不到檔案：" + name + "（檔名要和清點程式表格裡的一樣）")
+    sys.exit(0)
+total = count(path)
+pages = []
+for a in args[1:]:
+    m = re.fullmatch(r"(\d+)-(\d+)", a)
+    rng = range(int(m.group(1)), int(m.group(2)) + 1) if m else ([int(a)] if a.isdigit() else [])
+    for n in rng:
+        if 1 <= n <= total and n not in pages:
+            pages.append(n)
+        elif not 1 <= n <= total:
+            print("略過第 " + str(n) + " 頁：這個檔案只有 " + str(total) + " 頁")
+pdir = os.path.join(OUT, "_pairs")
+os.makedirs(pdir, exist_ok=True)
+tag = hashlib.md5(name.encode()).hexdigest()[:8]
+tmp = tempfile.mkdtemp()
+groups = [[n] for n in pages] if single else [pages[k:k + 2] for k in range(0, len(pages), 2)]
+for g in groups:
+    ims = [render(path, n - 1, tmp) for n in g]
+    out = os.path.join(pdir, tag + "_p" + "-".join(str(n) for n in g) + ("_s" if single else "") + ".png")
+    sheet(ims, g).save(out)
+    print(name + " 第 " + "、".join(str(n) for n in g) + " 頁 → " + out)
+shutil.rmtree(tmp, ignore_errors=True)
+print("=== 拼圖完成：" + str(len(pages)) + " 頁 → " + str(len(groups)) + " 張；請逐張看圖 ===")
 ```
 
 ## 附錄：依據核對程式 Evidence Check Script

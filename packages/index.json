@@ -1,6 +1,6 @@
 {
  "index_version": "2026-12-03",
- "skill_latest": "1.4.16",
+ "skill_latest": "1.4.17",
  "note": "由 tools/build_packages.py 產出，不要手改。status：上線＝可以預檢；草稿＝規則還沒經審查單位確認，只能內部測試；準備中＝還沒有規則。",
  "targets": [
   {
